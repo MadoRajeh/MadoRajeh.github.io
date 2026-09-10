@@ -28,7 +28,7 @@
   --primary-dark: #5D5428;
   --ink: #2E2E2E;
   --ink-soft: #444444;
-  --ink-faint: #707070;
+  --ink-faint: #616161;         /* was #707070 = 4.02:1 on --paper, below AA 4.5. Now 5.03:1 */
   --lavender: #DBD1ED;         /* accent 1 */
   --lavender-dark: #C7B9E3;
   --lavender-ink: #3B3454;
@@ -90,6 +90,11 @@ body {
 body.locking #scene-bg { background: #211d10; transition: none; }
 ::selection { background: var(--blue); color: var(--ink); }
 h1, h2, h3 { font-family: var(--heading); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--primary); }
+/* HIG 15: tracking is size-specific, never one value for all sizes. At -0.01em
+   the 58px hero was tracked as loosely as a 26px h3; large display type needs
+   proportionally more negative tracking as it grows. */
+.slide.hero h1 { letter-spacing: -0.025em; }
+.sec-title     { letter-spacing: -0.018em; }
 p { color: var(--ink-soft); }
 a { color: var(--link-blue); } /* Wayne's rule: inline text links are always blue */
 .mono { font-family: var(--mono); }
@@ -394,7 +399,7 @@ body:not(.locking) .hero-unlock { opacity: 1; transform: none; filter: blur(0); 
   opacity: 0; transition: opacity 1s ease .2s;
 }
 .slide.current .stats-grid { opacity: 1; }
-.stat b { display: block; font-family: var(--heading); font-size: clamp(20px,2.4vw,28px); color: var(--primary); }
+.stat b { display: block; font-family: var(--heading); font-size: clamp(20px,2.4vw,28px); color: var(--primary); line-height: 1.05; letter-spacing: -0.015em; }  /* HIG 15: leading tracks size inversely. This set no line-height, so a 28px number inherited the body 1.7 */
 .stat:nth-child(2) b { color: var(--blue-ink); }
 .stat:nth-child(3) b { color: var(--lavender-ink); }
 .stat:nth-child(4) b { color: var(--link-blue); }

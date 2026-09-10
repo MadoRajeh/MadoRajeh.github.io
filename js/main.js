@@ -34,7 +34,31 @@
   if (slides.length) {
     let current = 0;
     let animating = false;
-    const PUSH_MS = 340; // matches .slide's CSS transition duration
+    // When the last wheel event arrived. One physical swipe is a burst of events
+    // 8-16ms apart; two separate intents have a real pause between them. 140ms
+    // of quiet is what tells them apart - see the wheel handler.
+    let lastWheelAt = 0;
+    const GESTURE_GAP = 140;
+    // Set when a move is requested while one is already running; replayed on
+    // completion so no input is ever thrown away.
+    let queued = null;
+    // Panel travel time. No longer a constant: it inherits the gesture's speed,
+    // so a flick arrives faster than a nudge. Set per move, and written onto the
+    // moving slides as an inline transitionDuration so the CSS and the cleanup
+    // timeout can never disagree about how long the travel takes.
+    const PUSH_BASE = 340, PUSH_MIN = 210, PUSH_MAX = 420;
+    let pushMs = PUSH_BASE;
+
+    // Apple's momentum projection (Designing Fluid Interfaces): where would a
+    // gesture at this velocity come to rest if it decelerated naturally? Used
+    // here only to grade how hard the gesture was, not to pick a destination.
+    const DECEL = 0.998;
+    const project = (v) => (v / 1000) * DECEL / (1 - DECEL);
+
+    // 2200px/s is about as fast as a thumb flick gets on a phone.
+    const HARD_FLICK = 2200;
+    const gestureStrength = (v) => Math.min(1, Math.abs(v || 0) / HARD_FLICK);
+    const pushFor = (v) => Math.round(PUSH_MAX - (PUSH_MAX - PUSH_MIN) * gestureStrength(v));
 
     // The deck is only the first 100vh of the page now; everything below it is
     // an ordinary scrolling case study. "Docked" means the deck still fills the
@@ -108,7 +132,15 @@
 
     function goTo(index) {
       if (index < 0 || index >= slides.length || index === current) return;
-      if (animating && !reduced) return;
+      // Do NOT discard input that arrives mid-transition. The state machine can
+      // only run one move at a time, so remember the direction and replay it the
+      // instant this move finishes. Dropping it - which is what this did before -
+      // swallowed every scroll for ~360ms after each slide change and read as lag
+      // however short the animation was.
+      if (animating && !reduced) {
+        queued = index;
+        return;
+      }
       const forward = index > current;
       const outgoing = slides[current];
       const incoming = slides[index];
@@ -198,6 +230,11 @@
           incoming.classList.remove('entering');
           parkAll(); // also clears pop-stage
           animating = false;
+          if (queued !== null) {
+            const next = queued;
+            queued = null;
+            if (next !== current) goTo(next);
+          }
         }, EXIT_MS + 240);
       } else {
         // Connected push: the incoming slide always starts exactly one
@@ -208,6 +245,12 @@
         // The contents fan out while the panel is being pushed off, so the slide
         // does not leave as one rigid slab.
         if (pushOut) outgoing.classList.add('exiting-push');
+
+        // Write the gesture-derived duration onto the two panels that actually
+        // travel. Inline, because the cleanup timeout below waits the same
+        // number of ms - if they disagree a slide gets re-parked mid-flight.
+        outgoing.style.transitionDuration = pushMs + 'ms';
+        incoming.style.transitionDuration = pushMs + 'ms';
 
         if (!forward) parkInstantly(incoming, true); // park above, instead of its default "below"
 
@@ -229,9 +272,17 @@
           // +100%, sweeping a full-screen phantom downward through the viewport
           // after every single scroll.
           outgoing.classList.remove('exiting-push');
+          // Clear it or the next parkAll inherits a stale duration.
+          outgoing.style.transitionDuration = '';
+          incoming.style.transitionDuration = '';
           parkAll();
           animating = false;
-        }, PUSH_MS);
+          if (queued !== null) {
+            const next = queued;
+            queued = null;
+            if (next !== current) goTo(next);
+          }
+        }, pushMs);
       }
 
       current = index;
@@ -273,7 +324,15 @@
     if (sceneBg && slides[0].dataset.bg) sceneBg.style.background = slides[0].dataset.bg;
     setTimeout(jumpToHash, 60);   // after the initial parking settles
 
-    const advance = (delta) => goTo(current + delta);
+    const advance = (delta, velocity) => {
+      pushMs = pushFor(velocity);
+      // The same factor reaches the CONTENT animation, so the gesture is felt on
+      // every slide rather than only the ones that physically push:
+      // 0.72x on a hard flick, 1.12x on a slow one.
+      const scale = (1.12 - 0.40 * gestureStrength(velocity)).toFixed(3);
+      if (deckStage) deckStage.style.setProperty('--fx-scale', scale);
+      goTo(current + delta);
+    };
 
     // Explicit "keep scrolling" cue in the hero — a direct, discoverable way
     // to move on for anyone who doesn't realise this page responds to
@@ -309,26 +368,83 @@
       const lightbox = document.getElementById('lightbox');
       if (lightbox && !lightbox.hidden) return;
       if (Math.abs(e.deltaY) < 4) return;
+
+      // Is this a continuation of the swipe already in progress, or a new one?
+      const now = performance.now();
+      const continuing = now - lastWheelAt < GESTURE_GAP;
+      lastWheelAt = now;
+      // Same swipe, and we are already moving: drop it. Without this the queue
+      // added below turns one trackpad flick into two or three slides, because
+      // a single swipe fires dozens of events straight into it. A NEW gesture
+      // still queues, so a deliberate second scroll is never lost.
+      if (continuing && animating) { e.preventDefault(); return; }
+
       const dir = e.deltaY > 0 ? 1 : -1;
       if (handOff(dir)) return; // not preventDefault-ed: this IS a real scroll now
       e.preventDefault();
-      advance(dir);
+      // A wheel has no real velocity, so |deltaY| stands in as intensity: a
+      // trackpad flick delivers far larger deltas than a careful nudge. Scaled
+      // into roughly the same px/s range the touch path produces.
+      // deltaY is a poor stand-in for velocity and the two input types differ
+      // wildly: one mouse notch is ~100, while a trackpad sends 5-20 per event.
+      // Mapped into a NARROW band (roughly 520-1750px/s equivalent) so neither
+      // device lands at an extreme - a trackpad scroll must not read as a
+      // dawdle, and a mouse notch must not read as a hard flick. The full
+      // range is reserved for touch, where the velocity is real.
+      const bite = Math.min(1, Math.abs(e.deltaY) / 190);
+      advance(dir, 520 + bite * 1230);
     }, { passive: false });
 
     // Touch: swipe up = next (matches Stories/Reels), swipe down = previous.
     let touchStartY = null;
-    window.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    // A short history of recent points, not just the start. Velocity at RELEASE
+    // is what Apple hands to the animation, and you cannot get it from two
+    // endpoints: a slow drag and a fast flick over the same distance look
+    // identical that way, which is exactly how this behaved before.
+    let touchTrack = [];
+    const TRACK_MS = 100; // only the last 100ms counts; older points dilute a flick
+
+    window.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+      touchTrack = [{ y: touchStartY, t: performance.now() }];
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (touchStartY === null) return;
+      const now = performance.now();
+      touchTrack.push({ y: e.touches[0].clientY, t: now });
+      while (touchTrack.length > 2 && now - touchTrack[0].t > TRACK_MS) touchTrack.shift();
+    }, { passive: true });
+
     window.addEventListener('touchend', (e) => {
       if (!isDocked()) return;
       const lightbox = document.getElementById('lightbox');
-      if (lightbox && !lightbox.hidden) { touchStartY = null; return; }
+      if (lightbox && !lightbox.hidden) { touchStartY = null; touchTrack = []; return; }
       if (touchStartY === null) return;
       const dy = touchStartY - e.changedTouches[0].clientY;
+
+      // px/s across the tail of the gesture. Positive = swiping up = forward.
+      let velocity = 0;
+      if (touchTrack.length >= 2) {
+        const a = touchTrack[0], b = touchTrack[touchTrack.length - 1];
+        const dt = b.t - a.t;
+        if (dt > 8) velocity = ((a.y - b.y) / dt) * 1000;
+      }
       touchStartY = null;
-      if (Math.abs(dy) <= 44) return;
-      const dir = dy > 0 ? 1 : -1;
+      touchTrack = [];
+
+      // Commit on DISTANCE or SPEED. The old flat 44px meant a fast short flick
+      // did nothing, which reads as the site ignoring you.
+      const far = Math.abs(dy) > 44;
+      const fast = Math.abs(velocity) > 420 && Math.abs(dy) > 12;
+      if (!far && !fast) return;
+
+      // Direction from the velocity when the flick is decisive, from the
+      // distance otherwise. At release the sign of the velocity is a better
+      // signal of intent than wherever the finger happened to stop.
+      const dir = (Math.abs(velocity) > 420 ? velocity : dy) > 0 ? 1 : -1;
       if (handOff(dir)) return;
-      advance(dir);
+      advance(dir, velocity);
     }, { passive: true });
 
     // Keyboard: arrow/page keys and spacebar, presentation-clicker style.

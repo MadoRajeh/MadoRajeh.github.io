@@ -921,15 +921,15 @@ body.deck .slide .wrap, body.deck .slide .role-grid, body.deck .slide .about-gri
 
 /* ---------- ENTRANCES ---------- */
 body.deck .slide:not(.exiting-away).current [data-fx="swipe"] {
-  animation: fx-swipe-in 0.54s linear calc(.015s + var(--i,0) * .03s) both; }
+  animation: fx-swipe-in calc(0.54s * var(--fx-scale, 1)) linear calc(.015s + var(--i,0) * .03s) both; }
 body.deck .slide:not(.exiting-away).current [data-fx="rise"] {
-  animation: fx-rise-in 0.54s linear calc(.015s + var(--i,0) * .03s) both; }
+  animation: fx-rise-in calc(0.54s * var(--fx-scale, 1)) linear calc(.015s + var(--i,0) * .03s) both; }
 body.deck .slide:not(.exiting-away).current [data-fx="zoom"] {
-  animation: fx-zoom-in 0.54s linear calc(.015s + var(--i,0) * .03s) both; }
+  animation: fx-zoom-in calc(0.54s * var(--fx-scale, 1)) linear calc(.015s + var(--i,0) * .03s) both; }
 body.deck .slide:not(.exiting-away).current [data-fx="fan"] {
-  animation: fx-fan-in 0.54s linear calc(.015s + var(--i,0) * .03s) both; }
+  animation: fx-fan-in calc(0.54s * var(--fx-scale, 1)) linear calc(.015s + var(--i,0) * .03s) both; }
 body.deck .slide:not(.exiting-away).current [data-fx="tilt"] {
-  animation: fx-tilt-in 0.54s linear calc(.015s + var(--i,0) * .03s) both; }
+  animation: fx-tilt-in calc(0.54s * var(--fx-scale, 1)) linear calc(.015s + var(--i,0) * .03s) both; }
 
 /* ---------- EXITS: tighter, no bounce, near-simultaneous ---------- */
 body.deck .slide.exiting-away [data-fx="swipe"] {
@@ -1130,7 +1130,7 @@ body.deck .slide [data-micro] { --micro: 19px; }
 @media (max-width: 760px) { body.deck .slide [data-micro] { --micro: 13px; } }
 
 body.deck .slide:not(.exiting-away).current [data-micro] {
-  animation-duration: 0.46s;
+  animation-duration: calc(0.46s * var(--fx-scale, 1));
   animation-timing-function: linear;
   animation-fill-mode: both;
   animation-delay: calc(.03s + var(--i,0) * .03s + var(--mi,0) * .016s);  /* .016 not .022: card grids now stagger card-by-card, so a slide with
@@ -1420,3 +1420,163 @@ body.deck .slide.exiting-push [data-fx] { animation: none !important; opacity: 1
 @media (max-width: 760px) {
   .btn { min-height: 46px; padding: 8px 20px; }
 }
+
+/* =====================================================================
+   PRESS FEEDBACK
+   =====================================================================
+   The site had 22 :hover rules and not one :active. Hover does nothing on a
+   touchscreen, so on a phone every button sat inert until the page actually
+   changed. Apple's rule is to respond on pointer-DOWN, not on release: the
+   press itself is the acknowledgement.
+
+   Kept to a small scale-down with a short ease - the feedback has to land
+   inside the press, so it cannot be a spring.
+   ===================================================================== */
+.btn:active,
+.social-btn:active,
+.filter-btn:active,
+.work-card:active,
+.work-mini:active,
+.doc-card:active,
+.tool-tile:active,
+.nav-logo:active,
+.badge-legacy:active {
+  transform: scale(.97);
+  transition: transform 90ms ease-out;
+}
+/* The dots are tiny, so scale reads as nothing. Grow the dot instead. */
+.slide-dots .dot:active { transform: scale(1.5); transition: transform 90ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .social-btn:active, .filter-btn:active, .work-card:active,
+  .work-mini:active, .doc-card:active, .tool-tile:active, .nav-logo:active,
+  .badge-legacy:active, .slide-dots .dot:active { transform: none; }
+}
+
+/* =====================================================================
+   TRANSPARENCY + CONTRAST PREFERENCES
+   =====================================================================
+   Only prefers-reduced-motion was handled. These two are the other half of
+   the same accessibility contract and cost almost nothing here.
+   ===================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  /* The living background is decoration; at this setting it is noise. */
+  #scene-bg, #leaf-canvas, #scene-parallax { display: none; }
+  .page-head, .doc-sec.alt { background: var(--paper); }
+}
+@media (prefers-contrast: more) {
+  .tool-badge, .work-card, .work-mini, .doc-card, .role-side, .contact-box {
+    border-color: var(--ink);
+  }
+  .sec-label, .tl-when { color: var(--ink); }
+}
+
+
+/* =====================================================================
+   TOOLTIP  (the AvatarGroupTooltip effect, vanilla)
+   =====================================================================
+   Scales up from the trigger with the little arrow. Only on icon-only
+   controls - the social buttons and the slide dots - where a label earns its
+   place. Text buttons already say what they do.
+   ===================================================================== */
+.ui-tip {
+  position: fixed; z-index: 200; pointer-events: none;
+  background: var(--primary); color: var(--paper);
+  font-family: var(--body); font-size: 12.5px; font-weight: 600;
+  padding: 7px 11px; border-radius: 8px;
+  box-shadow: 0 8px 22px -8px rgba(0,0,0,.45);
+  white-space: nowrap;
+  opacity: 0;
+  /* Scales FROM the trigger, not from its own middle: --origin-x is the
+     trigger's centre, so a tooltip clamped to the screen edge still reads as
+     having come out of the thing that opened it. */
+  transform-origin: var(--origin-x, 50%) 100%;
+  transform: scale(.92) translateY(4px);
+  transition: opacity .16s ease-out, transform .22s cubic-bezier(.32,1.4,.4,1);
+}
+.ui-tip.is-below { transform-origin: var(--origin-x, 50%) 0; transform: scale(.92) translateY(-4px); }
+.ui-tip.is-in { opacity: 1; transform: scale(1) translateY(0); }
+
+.ui-tip-arrow {
+  position: absolute; left: var(--arrow-x, 50%); bottom: -4px;
+  width: 9px; height: 9px; margin-left: -4.5px;
+  background: var(--primary); transform: rotate(45deg); border-radius: 1px;
+}
+.ui-tip.is-below .ui-tip-arrow { bottom: auto; top: -4px; }
+
+/* =====================================================================
+   SLIDING NUMBER  (the SlidingNumber effect, vanilla)
+   =====================================================================
+   Each digit is a 0-9 column that starts scrolled to 0 and rolls to its
+   target. translateY is a percentage of the column, so it needs no pixel
+   maths and survives any font size. Commas and the "+" stay put.
+   ===================================================================== */
+/* `b.sn` not `.sn`: .stat b sets `display: block`, and a bare .sn (0,1,0) loses
+   to it (0,1,1). Matching the element too ties the specificity, and work.css
+   loads after style.css so it wins on order. Without this the digits stayed
+   inline-blocks and letter-spacing opened a visible gap - "15" read as "1 5". */
+/* `flex`, NOT `inline-flex`: .stat b is `display: block` so the number sits on
+   its own line above the label. inline-flex pulled the label up alongside it
+   ("15 locations marketed end to end" on one line). Block-level flex keeps the
+   line break AND packs the digit columns together - as inline-blocks,
+   letter-spacing opened a visible gap and "15" read as "1 5".
+   `b.sn` rather than `.sn` so the specificity ties .stat b and wins on order. */
+b.sn { display: flex; align-items: baseline; letter-spacing: normal; }
+.sn  { align-items: baseline; letter-spacing: normal; }
+.stats-centred .stat b.sn, .stats-grid.is-centred b.sn { justify-content: center; }
+/* The digit columns are <span>s inside .stat b, and `.stat span` - the rule for
+   the stat's LABEL - sets font-size 11.5px and a grey colour. It matched these
+   too, so every number rendered at label size in label grey. Inherit
+   explicitly. Two classes beats one class plus an element, so no !important. */
+.sn .sn-digit, .sn .sn-num, .sn .sn-fixed, .sn .sn-col {
+  font-size: inherit; font-weight: inherit; font-family: inherit; color: inherit;
+}
+.sn .sn-digit {
+  display: inline-block; overflow: hidden;
+  /* 1em tall: exactly one digit of the column is ever on show. */
+  height: 1em; line-height: 1;
+}
+.sn .sn-col {
+  display: flex; flex-direction: column;
+  transform: translateY(0);
+  transition: transform .82s cubic-bezier(.22,1,.28,1);
+  transition-delay: var(--delay, 0ms);
+}
+.sn .sn-num { display: block; height: 1em; line-height: 1; }
+/* Same 1em box as a digit column. Without it the "+" and "," had the parent's
+   taller line box, so "15" measured 16px tall against 21px for "300+" and the
+   rows in the 2x2 phone grid did not line up. */
+.sn .sn-fixed { display: inline-block; height: 1em; line-height: 1; }
+/* -10% per digit: the column holds ten digits, so one step is a tenth of it. */
+.sn.sn-done .sn-col { transform: translateY(calc(var(--target, 0) * -10%)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-tip { transition: opacity .12s ease; transform: none !important; }
+  .sn .sn-col { transition: none; }
+}
+
+/* =====================================================================
+   TOUCH GUARD  (audit finding 1)
+   =====================================================================
+   23 movement-on-hover rules had no pointer guard. On a touchscreen a tap
+   fires a false hover that STICKS until you tap elsewhere, so a tapped work
+   card stayed lifted 4px with its shadow on - which reads as a bug, not a
+   hover. Movement on hover now only applies to real pointers.
+   ===================================================================== */
+@media not all and (hover: hover) {
+  .btn-primary:hover,
+  a.work-card:hover,
+  .work-mini:hover,
+  .doc-card:hover,
+  .social-btn:hover,
+  .tool-tile:hover,
+  .review-card:hover,
+  .hero-card:hover,
+  .anat-card:hover { transform: none; }
+  /* No hover tooltip on touch either - there is no hover to speak of. */
+  .ui-tip { display: none; }
+}
+
+/* Clickable project cards. The tooltip says "Click to view"; the cursor and the
+   existing hover lift say the same thing without waiting for it. */
+.is-clickable-card { cursor: pointer; }
