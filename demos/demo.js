@@ -1,0 +1,43 @@
+(() => {
+  'use strict';
+  const D=window.DemoData,C=window.DemoCore,$=id=>document.getElementById(id);
+  const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n);
+  const usd=n=>n===null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+  const pct=n=>n===null?'—':(n*100).toFixed(1)+'%';
+  function add(parent,tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;parent.appendChild(node);return node;}
+  function metrics(id,items){const el=$(id);el.replaceChildren();for(const [label,value] of items){const card=add(el,'div',undefined,'metric');add(card,'span',label);add(card,'strong',value);}}
+  function table(id,rows,keys){const el=$(id);el.replaceChildren();for(const row of rows){const tr=add(el,'tr');for(const key of keys)add(tr,'td',typeof key==='function'?key(row):row[key]);}}
+  function logs(id,items){const el=$(id);el.replaceChildren();for(const item of items)add(el,'li',item);}
+  function download(name,rows,columns){const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';const text=[columns.map(c=>quote(c.label)).join(','),...rows.map(r=>columns.map(c=>quote(r[c.key])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  for(const value of D.locations)add($('report-location'),'option',value).value=value;
+  for(const value of D.channels)add($('report-channel'),'option',value).value=value;
+  let reportPage=0,currentReport;
+  function renderReport(reset=true){
+    if(reset)reportPage=0;
+    const result=C.report(D,{from:$('report-from').value,to:$('report-to').value,location:$('report-location').value,channel:$('report-channel').value});currentReport=result;
+    $('report-status').textContent=result.error||'Fictional creation-date cohort; latest statuses at the sample snapshot. Spend uses a seven-day weekly allocation.';
+    metrics('report-metrics',[['Selected leads',fmt(result.leads)],['Enrolled',fmt(result.enrolled)],['Enrolment rate',pct(result.rate)],['Paid campaign spend',usd(result.spend)],['Cost per paid lead',usd(result.cpl)]]);
+    const chart=$('status-chart');chart.replaceChildren();for(const status of D.statuses){const n=result.statuses[status]||0;const row=add(chart,'div',undefined,'bar-row');add(row,'span',status);const track=add(row,'div',undefined,'bar-track');const bar=add(track,'div',undefined,'bar-fill');bar.style.width=(result.leads?n/result.leads*100:0)+'%';add(row,'strong',String(n));}
+    const pages=Math.max(1,Math.ceil(result.rows.length/20));reportPage=Math.min(reportPage,pages-1);
+    table('lead-table',result.rows.slice(reportPage*20,(reportPage+1)*20),['id','date','location','channel','status']);
+    $('lead-page').textContent='Page '+(reportPage+1)+' of '+pages+' · '+result.rows.length+' rows';$('lead-prev').disabled=reportPage===0;$('lead-next').disabled=reportPage>=pages-1;$('lead-table-caption').textContent='Selected fictional leads · rows '+(result.rows.length?reportPage*20+1:0)+'–'+Math.min((reportPage+1)*20,result.rows.length);
+  }
+  ['report-from','report-to','report-location','report-channel'].forEach(id=>$(id).addEventListener('change',()=>renderReport()));
+  $('report-reset').addEventListener('click',()=>{$('report-from').value=D.metadata.dateWindow.start;$('report-to').value=D.metadata.dateWindow.end;$('report-location').value='all';$('report-channel').value='all';renderReport();});
+  $('lead-prev').addEventListener('click',()=>{reportPage--;renderReport(false);});$('lead-next').addEventListener('click',()=>{reportPage++;renderReport(false);});
+  $('download-leads').addEventListener('click',()=>download('fictional-marketing-leads.csv',currentReport.rows,[{label:'Lead ID',key:'id'},{label:'Created date',key:'date'},{label:'Location',key:'location'},{label:'Channel',key:'channel'},{label:'Status',key:'status'}]));
+  let syncState=C.freshSync();
+  $('sync-input').textContent=JSON.stringify(C.syncBatch,null,2);
+  function syncTable(){table('sync-table',Object.values(syncState.records).sort((a,b)=>a.id.localeCompare(b.id)),['id','name','status','revision']);}
+  $('sync-run').addEventListener('click',()=>{const r=C.sync(syncState,C.syncBatch);syncState=r.state;const t=r.stats;$('sync-status').textContent=t.inserted+' inserted · '+t.updated+' updated · '+t.deleted+' deleted · '+t.skipped+' skipped · '+t.rejected+' rejected. '+Object.keys(syncState.records).length+' destination records.';syncTable();logs('sync-log',r.log);});
+  $('sync-reset').addEventListener('click',()=>{syncState=C.freshSync();syncTable();$('sync-status').textContent='Reset to the original three records.';logs('sync-log',['Ready. No records changed.']);});
+  const weeks=[...new Set(D.youtube.map(r=>r.week))].sort();for(const w of weeks)add($('youtube-week'),'option',w).value=w;$('youtube-week').value=weeks.at(-1);
+  let youtubeCurrent;
+  function renderYoutube(){const week=$('youtube-week').value,channel=$('youtube-channel').value;const r=C.youtube(D.youtube,week,channel);youtubeCurrent=r;metrics('youtube-metrics',[['Views',fmt(r.views)],['Watch hours',r.watchHours.toFixed(1)],['Average view duration',r.averageMinutes===null?'—':r.averageMinutes.toFixed(2)+' min'],['Impression CTR',pct(r.ctr)]]);const i=weeks.indexOf(week);if(i===0)$('youtube-insight').textContent='This is the first sample week; no earlier week is available for comparison.';else{const prev=C.youtube(D.youtube,weeks[i-1],channel);const change=prev.views?(r.views-prev.views)/prev.views:null;$('youtube-insight').textContent=change===null?'No previous-week views for comparison.':'Views '+(change>=0?'increased ':'decreased ')+Math.abs(change*100).toFixed(1)+'% compared with the previous sample week. This is fictional performance.';}table('youtube-table',r.rows,['title','channel',r=>fmt(r.views),r=>(r.watchMinutes/60).toFixed(1),r=>fmt(r.impressions),r=>fmt(r.clicks)]);}
+  $('youtube-week').addEventListener('change',renderYoutube);$('youtube-channel').addEventListener('change',renderYoutube);$('download-youtube').addEventListener('click',()=>download('fictional-youtube-report.csv',youtubeCurrent.rows,[{label:'Week',key:'week'},{label:'Video',key:'title'},{label:'Channel',key:'channel'},{label:'Views',key:'views'},{label:'Watch minutes',key:'watchMinutes'},{label:'Impressions',key:'impressions'},{label:'Impression clicks',key:'clicks'}]));
+  function renderShift(){const r=C.shift($('shift-in').value,$('shift-out').value,$('shift-break').value,$('shift-rate').value);$('shift-result').replaceChildren();if(r.error){add($('shift-result'),'strong',r.error);return;}add($('shift-result'),'strong',r.hours.toFixed(2)+' payable sample hours · '+usd(r.pay)+' estimated base pay');add($('shift-result'),'p',r.elapsedMinutes+' elapsed minutes − '+r.breakMinutes+' unpaid break minutes. Fictional estimate before any overtime, tax or employer-specific rules.');}
+  $('shift-form').addEventListener('submit',e=>{e.preventDefault();renderShift();});$('shift-overnight').addEventListener('click',()=>{$('shift-in').value='2026-11-28T22:00';$('shift-out').value='2026-11-29T06:30';$('shift-break').value='30';$('shift-rate').value='15';renderShift();});$('shift-missing').addEventListener('click',()=>{$('shift-out').value='';renderShift();});$('shift-invalid').addEventListener('click',()=>{$('shift-in').value='2026-11-29T10:00';$('shift-out').value='2026-11-28T10:00';renderShift();});
+  let seen=new Set();function runRoute(){const r=C.route({name:$('route-name').value,email:$('route-email').value,interest:$('route-interest').value},seen);$('route-status').textContent={accepted:'Accepted. A local follow-up task was created.',duplicate:'Duplicate. No additional task was created.',rejected:'Rejected. Check the sample input.'}[r.status];logs('route-log',r.log);}
+  $('routing-form').addEventListener('submit',e=>{e.preventDefault();runRoute();});$('route-duplicate').addEventListener('click',()=>{$('route-name').value='Jamie Sample';$('route-email').value='jamie@example.test';seen.add('jamie@example.test');runRoute();});$('route-invalid').addEventListener('click',()=>{$('route-email').value='not-an-email';runRoute();});$('route-reset').addEventListener('click',()=>{seen=new Set();$('route-name').value='Jamie Sample';$('route-email').value='jamie@example.test';$('route-status').textContent='Reset. No enquiries have been processed.';logs('route-log',['Ready. No enquiry has been processed.']);});
+  renderReport();syncTable();renderYoutube();renderShift();
+})();

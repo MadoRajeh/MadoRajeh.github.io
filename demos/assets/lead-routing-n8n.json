@@ -1,0 +1,49 @@
+{
+  "name": "Independent demo - validate and route fictional leads",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-demo",
+      "name": "Manual test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Original independent example by Ahmad Rajeh; fictional data only.\n// Run once for all items. No credentials, network requests or external actions.\nconst enquiries = [\n {name:'Jamie Sample',email:'jamie@example.test',interest:'reporting'},\n {name:'Jamie Repeated',email:' JAMIE@example.test ',interest:'reporting'},\n {name:'Invalid Example',email:'not-an-email',interest:'automation'},\n {name:'Morgan Sample',email:'morgan@example.test',interest:'automation'}\n];\nconst seen = new Set();\nreturn enquiries.map(row => {\n const email=String(row.email||'').trim().toLowerCase();\n const teams={reporting:'Data & Reporting',automation:'Workflow Operations',campaigns:'Campaign Operations'};\n if(!String(row.name||'').trim() || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !teams[row.interest]) return {json:{status:'rejected',email,reason:'Invalid sample input'}};\n if(seen.has(email)) return {json:{status:'duplicate',email,reason:'Already processed in this batch'}};\n seen.add(email);\n return {json:{status:'accepted',name:row.name,email,team:teams[row.interest],task:'Review enquiry and agree next steps',demonstration:true}};\n});"
+      },
+      "id": "validate-route-demo",
+      "name": "Validate deduplicate and route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Validate deduplicate and route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

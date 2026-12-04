@@ -34,7 +34,7 @@
   var canvas = document.getElementById('leaf-canvas');
   if (!canvas) return;
 
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Ahmad requested continuously moving leaves without pause/resume controls.
   var ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
@@ -326,6 +326,11 @@
 
   function frame(now) {
     if (!running) return;
+    // Decorative motion needs no more than 30 painted frames per second.
+    if (last && now - last < 1000 / 30) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     // Clamp dt. A backgrounded tab or a stalled main thread produces a huge
     // gap, and integrating that in one go teleports every leaf off-screen.
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
@@ -346,7 +351,7 @@
   }
 
   function start() {
-    if (running) return;
+    if (running || document.hidden) return;
     running = true;
     last = 0;
     raf = requestAnimationFrame(frame);
@@ -377,6 +382,7 @@
     if (document.hidden) stop(); else start();
   });
 
+
   resize();
 
   // Paint one frame immediately, before any requestAnimationFrame. Two reasons:
@@ -386,7 +392,7 @@
   draw();
   parallax();
 
-  if (!reduced) start();   // reduced-motion keeps the single static frame above
+  start();   // Always animate while the page is visible.
 
   // Exposed for verification, and so a future page can retune without
   // editing this file.
