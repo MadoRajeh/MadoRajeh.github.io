@@ -21,7 +21,7 @@ p{margin:0 0 1em}
 .skip{position:fixed;left:16px;top:-80px;z-index:200;background:var(--olive);color:var(--ivory);padding:10px 18px;border-radius:999px;text-decoration:none;transition:top .3s}
 .skip:focus{top:16px}
 .scroll-progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:120;background:var(--gold);transform-origin:0 50%;transform:scaleX(var(--progress,0))}
-#leaf-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;opacity:.48}
+#leaf-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--olive-2);margin-bottom:18px}
 .section-lead{text-align:center;max-width:980px;margin:0 auto 70px;padding:0 24px}
 .section-lead>p:last-child{color:var(--muted);font-size:clamp(16px,1.4vw,19px);margin-top:22px}
@@ -492,4 +492,8 @@ dialog{padding:0;border:0;max-width:none;max-height:none;color:var(--ink)}
   .shadow-two{background:radial-gradient(closest-side,#c9a24a22,#c9a24a00)}
   .cover h1{text-shadow:0 1px 0 #fff,0 -1px 0 #d8d1b0}
   #leaf-canvas{height:100lvh}
+  /* iPhone Safari delays "reveal on view" during a swipe, leaving blank gaps: on touch, content is simply there */
+  .reveal,.reveal.in{opacity:1;transform:none;filter:none;transition:none}
+  /* the tool bar keeps its own layer so it is ready before it scrolls into view */
+  .marquee-track{will-change:transform}
 }

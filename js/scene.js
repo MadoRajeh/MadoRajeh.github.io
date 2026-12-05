@@ -52,6 +52,12 @@
   var WARMS = ['#CA952B', '#B4A66E', '#A25F2C'];
 
   var DPR = Math.min(window.devicePixelRatio || 1, 2); // 2 is plenty; 3 just burns fill rate
+  // The fade used to be a CSS opacity on the whole full-screen canvas, which makes
+  // Safari re-blend the entire screen every frame. Baking it into each leaf looks
+  // identical and costs nothing.
+  var LAYER_FADE = parseFloat(canvas.getAttribute('data-fade') || '1');
+  // Phones: slightly lower canvas resolution, invisible on small leaves, much less to draw.
+  if (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) DPR = Math.min(DPR, 1.5);
   var W = 0, H = 0;
 
   // Particle budget scales with area, then gets clamped. A phone gets far
@@ -231,7 +237,7 @@
     var edge = Math.abs(Math.cos(leaf.fPhase * 0.7 + t * leaf.fSpeed));
     ctx.scale(0.35 + 0.65 * edge, 1);
 
-    ctx.globalAlpha = 0.30 + leaf.depth * 0.55;
+    ctx.globalAlpha = (0.30 + leaf.depth * 0.55) * LAYER_FADE;
     ctx.fillStyle = leaf.colour;
     ctx.beginPath();
     ctx.moveTo(0, -s);
