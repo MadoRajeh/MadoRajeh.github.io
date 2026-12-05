@@ -476,10 +476,24 @@
   /* ---------- scroll memory: fresh visit or reload starts at the top, Back returns to the same spot ---------- */
   var MEM = 'ar-scroll-memory';
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  function jump(y) {
+  function jumpNow(y) {
     var old = doc.style.scrollBehavior; doc.style.scrollBehavior = 'auto';
     window.scrollTo(0, y);
     doc.style.scrollBehavior = old;
+  }
+  /* the browser can reset the position once the page finishes loading, so apply it again then,
+     unless the visitor has already started scrolling themselves */
+  function jump(y) {
+    jumpNow(y);
+    if (document.readyState === 'complete') return;
+    var moved = false;
+    var mark = function () { moved = true; };
+    ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, mark, { once: true, passive: true }); });
+    window.addEventListener('load', function () {
+      if (moved) return;
+      jumpNow(y);
+      setTimeout(function () { if (!moved) jumpNow(y); }, 80);
+    }, { once: true });
   }
   function remember() {
     try {
@@ -510,8 +524,9 @@
   }
   function restoreOrTop(type) {
     var saved = null; try { saved = JSON.parse(sessionStorage.getItem(MEM) || 'null'); } catch (e) {}
+    var back = cameBack();
     try { sessionStorage.removeItem(MEM + '-left'); } catch (e) {}
-    if (type === 'back_forward' && saved && saved.page === location.pathname && cameBack()) {
+    if (type === 'back_forward' && saved && saved.page === location.pathname && back) {
       if (saved.tab) state.tab = saved.tab;
       jump(saved.y);
       if (saved.coll && COLLECTIONS[saved.coll]) {

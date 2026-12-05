@@ -389,6 +389,12 @@ dialog{padding:0;border:0;max-width:none;max-height:none;color:var(--ink)}
   .album-copy p{margin-left:auto;margin-right:auto}
   .northstar-case,.atk-case{grid-template-columns:1fr}
   .atk-art{order:0}
+  /* one column: the report pictures sit in the flow, never on top of the text */
+  .atk-art{min-height:0;padding:14% 0 16%;max-width:640px;width:100%;margin:0 auto}
+  .weekly-sheet{position:relative;left:auto;top:auto;width:84%;margin-left:auto}
+  .report-scene{min-height:0;padding-bottom:40%;max-width:680px;width:100%;margin:0 auto}
+  .report-browser{width:100%;margin:0}
+  .floating-paper{width:52%;right:-2%}
   .about-stage{grid-template-columns:1fr}
   .about-portrait{position:relative;top:0;max-width:620px;width:100%;margin:0 auto}
   .demo-carousel{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(78vw,360px);overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 26px;-webkit-overflow-scrolling:touch}
