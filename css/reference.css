@@ -483,5 +483,13 @@ dialog{padding:0;border:0;max-width:none;max-height:none;color:var(--ink)}
   .fd{filter:none}
   .project-dialog::backdrop{backdrop-filter:none}
   .hero-nav nav{backdrop-filter:none;background:#faf8eef2}
+  /* top section on iPhone/iPad: Safari redraws a filtered, animated image every frame, so keep it still
+     and swap blur filters for gradients that look the same */
+  .character-float{animation:none}
+  .character-float img{filter:drop-shadow(0 24px 30px #30331f40)}
+  .soft-shadow{filter:none}
+  .shadow-one{background:radial-gradient(closest-side,#56532d38,#56532d00)}
+  .shadow-two{background:radial-gradient(closest-side,#c9a24a22,#c9a24a00)}
+  .cover h1{text-shadow:0 1px 0 #fff,0 -1px 0 #d8d1b0}
   #leaf-canvas{height:100lvh}
 }
