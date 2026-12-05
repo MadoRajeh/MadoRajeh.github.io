@@ -99,12 +99,12 @@ p{margin:0 0 1em}
 .work{padding:clamp(120px,12vw,180px) clamp(20px,4vw,56px) 120px;margin-top:-20px}
 .work h2 em{font-size:1.25em}
 .albums{display:grid;gap:clamp(80px,9vw,140px);max-width:1240px;margin:0 auto}
-.album-panel{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(40px,6vw,90px);align-items:center}
+.album-panel{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(70px,10vw,150px);align-items:center}
 .creative-panel{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
 .creative-panel .album-art{order:2}
 .panel-ghost{position:absolute;top:-60px;right:-20px;font-family:var(--serif);font-style:italic;font-size:clamp(90px,14vw,220px);line-height:1;color:#ede8d00a;pointer-events:none;white-space:nowrap}
 .creative-panel .panel-ghost{right:auto;left:-20px}
-.album-art{position:relative;display:block;width:min(100%,460px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;justify-self:center}
+.album-art{position:relative;display:block;width:min(100%,460px,34vw);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;justify-self:center}
 .record{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,#2a2d1c 0 17%,transparent 17.5%),repeating-radial-gradient(circle,#0b0d08 0 2px,#1a1d12 2px 4px);box-shadow:0 20px 50px #0009;transition:transform 1s var(--ease);display:grid;place-items:center;transform:translateX(16%) rotate(0deg)}
 .record::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 20%,#ffffff14 25%,transparent 30% 70%,#ffffff10 75%,transparent 80%)}
 .record-label{width:34%;aspect-ratio:1;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-content:center;text-align:center;font-family:var(--serif);font-size:clamp(20px,2.4vw,32px);line-height:1}
@@ -119,10 +119,10 @@ p{margin:0 0 1em}
 .album-cover em{font-style:normal;font-size:14px;opacity:.8;margin-top:14px}
 .album-footer{margin-top:26px;padding-top:14px;border-top:1px solid currentColor;font-size:10px;letter-spacing:.24em;font-weight:600;opacity:.7}
 .creative-panel .record{transform:translateX(-16%)}
-.album-art:hover .record,.album-art:focus-visible .record{transform:translateX(42%) rotate(200deg)}
+.album-art:hover .record,.album-art:focus-visible .record{transform:translateX(28%) rotate(200deg)}
 .album-art:hover .album-cover,.album-art:focus-visible .album-cover{transform:translate(-5%) rotate(-2.5deg) scale(1.03)}
 .album-art:hover .album-cover::before{transform:translateX(120%)}
-.creative-panel .album-art:hover .record,.creative-panel .album-art:focus-visible .record{transform:translateX(-42%) rotate(-200deg)}
+.creative-panel .album-art:hover .record,.creative-panel .album-art:focus-visible .record{transform:translateX(-28%) rotate(-200deg)}
 .creative-panel .album-art:hover .album-cover,.creative-panel .album-art:focus-visible .album-cover{transform:translate(5%) rotate(2.5deg) scale(1.03)}
 .album-copy h3{font-family:var(--display);font-weight:800;font-size:clamp(30px,3.4vw,50px);letter-spacing:-.03em;margin-bottom:22px}
 .album-copy p{color:#ede8d0b8;max-width:440px;margin-bottom:34px;font-size:17px}
