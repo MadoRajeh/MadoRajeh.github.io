@@ -84,7 +84,13 @@ p{margin:0 0 1em}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* marquee */
-.tool-strip{position:relative;z-index:2;overflow:hidden;background:linear-gradient(178.8deg,var(--paper) 50%,var(--deep) 50%);padding:calc(1.3vw + 12px) 0}
+.tool-strip{position:relative;z-index:2;overflow:hidden;background:var(--paper);padding:calc(1.3vw + 12px) 0}
+.tool-strip::before,.tool-strip::after{content:"";position:absolute;inset:0;pointer-events:none}
+/* top half continues the intro lines (one every 64px, first one right at the join) */
+.tool-strip::before{background:linear-gradient(#827d5814 1px,transparent 1px) 0 0/100% 64px;clip-path:polygon(0 0,100% 0,100% calc(50% - 1.05vw),0 calc(50% + 1.05vw))}
+/* bottom half continues the dark grid of the work section, lined up from the join */
+.tool-strip::after{background-color:var(--deep);background-image:linear-gradient(#ede8d00d 1px,transparent 1px),linear-gradient(90deg,#ede8d00d 1px,transparent 1px);background-size:56px 56px;background-position:0 100%;clip-path:polygon(0 calc(50% + 1.05vw),100% calc(50% - 1.05vw),100% 100%,0 100%)}
+.tool-band{position:relative;z-index:1}
 .tool-band{background:var(--olive);color:var(--ivory);padding:18px 0;transform:rotate(-1.2deg);margin:0 -3vw;box-shadow:0 12px 30px #0000004d;overflow:hidden}
 .marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite}
 .tool-strip:hover .marquee-track{animation-play-state:paused}
