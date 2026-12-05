@@ -52,6 +52,31 @@
     requestAnimationFrame(step);
   }, { threshold: 0.6 });
 
+  /* ---------- tool marquee: always wider than the screen, same speed everywhere ---------- */
+  (function () {
+    var track = $('.marquee-track'); if (!track) return;
+    var runs = $$('.tool-run', track); if (runs.length < 2) return;
+    var baseHTML = runs[0].innerHTML;
+    var lastW = 0;
+    function fill() {
+      var vw = Math.max(doc.clientWidth, window.innerWidth);
+      if (vw === lastW) return; lastW = vw;
+      runs.forEach(function (run) { run.innerHTML = baseHTML; });
+      var one = runs[0].getBoundingClientRect().width || 1;
+      var copies = Math.max(1, Math.ceil((vw * 1.2) / one));
+      var html = '';
+      for (var i = 0; i < copies; i++) html += baseHTML;
+      runs.forEach(function (run) { run.innerHTML = html; });
+      var runW = runs[0].getBoundingClientRect().width;
+      var speed = reduce ? 25 : 70; /* pixels per second */
+      track.style.animationDuration = (runW / speed).toFixed(2) + 's';
+    }
+    fill();
+    var timer;
+    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(fill, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = 0; fill(); });
+  })();
+
   /* ---------- scroll progress + parallax ---------- */
   var progress = $('.scroll-progress');
   var parallax = $$('[data-parallax]');
