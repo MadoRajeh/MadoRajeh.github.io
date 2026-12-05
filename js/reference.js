@@ -14,7 +14,7 @@
   reveals.forEach(function (el) {
     var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.classList.contains('reveal'); });
     var i = sibs.indexOf(el);
-    if (i > 0) el.style.setProperty('--d', Math.min(i * 0.09, 0.45) + 's');
+    if (i > 0) el.style.setProperty('--d', Math.min(i * (finePointer ? 0.09 : 0.06), finePointer ? 0.45 : 0.24) + 's');
   });
   $$('.mini-chart i').forEach(function (bar, i) { bar.style.setProperty('--i', i); });
 
@@ -22,7 +22,7 @@
     if (!('IntersectionObserver' in window)) { targets.forEach(cb); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); cb(e.target); } });
-    }, options || { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }, options || (finePointer ? { threshold: 0.12, rootMargin: '0px 0px -8% 0px' } : { threshold: 0, rootMargin: '0px 0px -2% 0px' }));
     targets.forEach(function (t) { io.observe(t); });
   }
   /* items inside sideways-scrolling rows are revealed with their row */
