@@ -72,9 +72,18 @@
 
   /* ---------------- sizing ---------------- */
 
+  // On phones the address bar slides in and out while scrolling, which fires
+  // resize constantly. Rebuilding the canvas each time is what made the leaves
+  // stutter, so only a real width change (or a taller screen) rebuilds it.
+  function onResize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w === W && h <= H) return;
+    resize();
+  }
+
   function resize() {
     W = window.innerWidth;
-    H = window.innerHeight;
+    H = Math.max(window.innerHeight, document.documentElement.clientHeight);
     canvas.width = Math.floor(W * DPR);
     canvas.height = Math.floor(H * DPR);
     canvas.style.width = W + 'px';
@@ -326,8 +335,9 @@
 
   function frame(now) {
     if (!running) return;
-    // Decorative motion needs no more than 30 painted frames per second.
-    if (last && now - last < 1000 / 30) {
+    // Steady 60 frames per second, also on 90/120Hz phones and monitors.
+    // (small tolerance so a 60Hz screen never skips every other frame)
+    if (last && now - last < 1000 / 60 - 2) {
       raf = requestAnimationFrame(frame);
       return;
     }
@@ -365,7 +375,7 @@
 
   /* ---------------- wiring ---------------- */
 
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', onResize);
 
   // pointermove covers mouse, pen and touch-drag in one handler.
   window.addEventListener('pointermove', function (ev) {

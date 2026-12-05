@@ -84,8 +84,8 @@
   function onScroll() {
     ticking = false;
     var max = doc.scrollHeight - window.innerHeight;
-    if (progress) progress.style.setProperty('--progress', max > 0 ? (window.scrollY / max).toFixed(4) : 0);
-    if (reduce) return;
+    if (progress) progress.style.transform = 'scaleX(' + (max > 0 ? (window.scrollY / max).toFixed(4) : 0) + ')';
+    if (reduce || !finePointer) return;
     var vh = window.innerHeight;
     parallax.forEach(function (el) {
       var r = el.parentNode.getBoundingClientRect();
@@ -336,9 +336,10 @@
     gridEl.innerHTML = list.map(function (it, i) { return folderHTML(it, c.items.indexOf(it) + 1, i); }).join('');
   }
 
-  function openCollection(key, opener) {
+  function openCollection(key, opener, restoring) {
     var c = COLLECTIONS[key]; if (!c) return;
     state.key = key; state.opener = opener; state.scrollY = window.scrollY;
+    pushStep('coll', restoring);
     $('#collection-eyebrow').textContent = c.eyebrow;
     $('#collection-title').innerHTML = c.title;
     $('.collection-header a', collDlg).setAttribute('href', c.archive);
@@ -373,8 +374,8 @@
   $$('[data-collection]').forEach(function (b) {
     b.addEventListener('click', function () { openCollection(b.getAttribute('data-collection'), b); });
   });
-  $('[data-close-collection]', collDlg).addEventListener('click', closeCollection);
-  collDlg.addEventListener('cancel', function (e) { e.preventDefault(); if (!projDlg.open) closeCollection(); });
+  $('[data-close-collection]', collDlg).addEventListener('click', function () { requestClose('coll'); });
+  collDlg.addEventListener('cancel', function (e) { e.preventDefault(); if (!projDlg.open) requestClose('coll'); });
 
   tabsEl.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (!t) return;
@@ -420,6 +421,7 @@
   function openProject(id, opener) {
     var item = COLLECTIONS[state.key].items.filter(function (it) { return it.id === id; })[0]; if (!item) return;
     state.folder = opener;
+    pushStep('proj');
     $('#sheet-title').textContent = item.title;
     sheetContent.innerHTML = sheetHTML(item);
     sheetContent.scrollTop = 0;
@@ -447,11 +449,95 @@
   gridEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-item]'); if (b) openProject(b.getAttribute('data-item'), b);
   });
-  $$('[data-close-project]', projDlg).forEach(function (b) { b.addEventListener('click', closeProject); });
-  projDlg.addEventListener('cancel', function (e) { e.preventDefault(); closeProject(); });
+  $$('[data-close-project]', projDlg).forEach(function (b) { b.addEventListener('click', function () { requestClose('proj'); }); });
+  projDlg.addEventListener('cancel', function (e) { e.preventDefault(); requestClose('proj'); });
   projDlg.addEventListener('click', function (e) {
     if (e.target !== projDlg) return;
     var r = projDlg.getBoundingClientRect();
-    if (e.clientY < r.top) closeProject();
+    if (e.clientY < r.top) requestClose('proj');
   });
+
+  /* ---------- Back button closes the open sheet or collection ---------- */
+  function collDlgRef() { return collDlg; }
+  function pushStep(which, replace) {
+    try { var st = { arDlg: which }; if (replace) history.replaceState(st, ''); else history.pushState(st, ''); } catch (e) {}
+  }
+  function requestClose(which) {
+    if (history.state && history.state.arDlg === which) history.back();
+    else if (which === 'proj') closeProject(); else closeCollection();
+  }
+  window.addEventListener('popstate', function (e) {
+    var lvl = e.state && e.state.arDlg === 'proj' ? 2 : e.state && e.state.arDlg === 'coll' ? 1 : 0;
+    var open = projDlg.open ? 2 : collDlg.open ? 1 : 0;
+    if (lvl < open) { if (projDlg.open && lvl < 2) closeProject(); if (collDlg.open && lvl < 1) closeCollection(); }
+    else if (lvl > 0) history.back(); /* a leftover step from before a reload: skip it */
+  });
+
+  /* ---------- scroll memory: fresh visit or reload starts at the top, Back returns to the same spot ---------- */
+  var MEM = 'ar-scroll-memory';
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function jump(y) {
+    var old = doc.style.scrollBehavior; doc.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    doc.style.scrollBehavior = old;
+  }
+  function remember() {
+    try {
+      sessionStorage.setItem(MEM, JSON.stringify({
+        y: (collDlgRef() && collDlgRef().open) ? state.scrollY : window.scrollY,
+        coll: (collDlgRef() && collDlgRef().open) ? state.key : null,
+        tab: state.tab, collY: collDlgRef() ? collDlgRef().scrollTop : 0,
+        at: Date.now(), page: location.pathname
+      }));
+    } catch (e) {}
+  }
+  /* note when the visitor follows a link to another page of the site, so Back can bring them home */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+    if (u.origin === location.origin && u.pathname === location.pathname && u.hash) return;
+    remember();
+    try { sessionStorage.setItem(MEM + '-left', String(Date.now())); } catch (er) {}
+  }, true);
+  function navType() {
+    var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    return n ? n.type : (performance.navigation && performance.navigation.type === 2 ? 'back_forward' : 'navigate');
+  }
+  function cameBack() {
+    var left = 0; try { left = +sessionStorage.getItem(MEM + '-left') || 0; } catch (e) {}
+    return left && Date.now() - left < 60 * 60 * 1000;
+  }
+  function restoreOrTop(type) {
+    var saved = null; try { saved = JSON.parse(sessionStorage.getItem(MEM) || 'null'); } catch (e) {}
+    try { sessionStorage.removeItem(MEM + '-left'); } catch (e) {}
+    if (type === 'back_forward' && saved && saved.page === location.pathname && cameBack()) {
+      if (saved.tab) state.tab = saved.tab;
+      jump(saved.y);
+      if (saved.coll && COLLECTIONS[saved.coll]) {
+        var opener = $('[data-collection="' + saved.coll + '"]');
+        openCollection(saved.coll, opener, true);
+        state.scrollY = saved.y;
+        collDlg.scrollTop = saved.collY || 0;
+      }
+      return;
+    }
+    if (location.hash && type !== 'reload') return; /* a link to a section still lands on that section */
+    jump(0);
+  }
+  /* page kept in memory by the browser (bfcache) */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    if (cameBack()) { try { sessionStorage.removeItem(MEM + '-left'); } catch (er) {} return; } /* already where they left it */
+    jump(0);
+  });
+  /* phone app closed and reopened much later: start again from the top */
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); remember(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000 && !collDlg.open && !projDlg.open) jump(0);
+  });
+  window.addEventListener('pagehide', remember);
+  if (history.state && history.state.arDlg) { try { history.replaceState(null, ''); } catch (e) {} }
+  restoreOrTop(navType());
 })();

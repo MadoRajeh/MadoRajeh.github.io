@@ -89,7 +89,7 @@ p{margin:0 0 1em}
 /* top half continues the intro lines (one every 64px, first one right at the join) */
 .tool-strip::before{background:linear-gradient(#827d5814 1px,transparent 1px) 0 0/100% 64px;clip-path:polygon(0 0,100% 0,100% calc(50% - 1.05vw),0 calc(50% + 1.05vw))}
 /* bottom half continues the dark grid of the work section, lined up from the join */
-.tool-strip::after{background-color:var(--deep);background-image:linear-gradient(#ede8d00d 1px,transparent 1px),linear-gradient(90deg,#ede8d00d 1px,transparent 1px);background-size:56px 56px;background-position:0 100%;clip-path:polygon(0 calc(50% + 1.05vw),100% calc(50% - 1.05vw),100% 100%,0 100%)}
+.tool-strip::after{background-color:var(--deep);background-image:linear-gradient(#ede8d00d 1px,transparent 1px),linear-gradient(90deg,#ede8d00d 1px,transparent 1px);background-size:56px 56px;background-position:0 calc(100% + 28px);clip-path:polygon(0 calc(50% + 1.05vw),100% calc(50% - 1.05vw),100% 100%,0 100%)}
 .tool-band{position:relative;z-index:1}
 .tool-band{background:var(--olive);color:var(--ivory);padding:18px 0;transform:rotate(-1.2deg);margin:0 -3vw;box-shadow:0 12px 30px #0000004d;overflow:hidden}
 .marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite}
@@ -103,7 +103,7 @@ p{margin:0 0 1em}
 .dark-grid{position:relative;background-color:var(--deep);color:var(--ivory);background-image:linear-gradient(#ede8d00d 1px,transparent 1px),linear-gradient(90deg,#ede8d00d 1px,transparent 1px);background-size:56px 56px}
 .dark-grid .eyebrow{color:var(--gold)}
 .dark-grid .section-lead>p:last-child{color:#ede8d0b3}
-.work{padding:clamp(110px,11vw,170px) clamp(20px,4vw,56px) 120px}
+.work{padding:clamp(110px,11vw,170px) clamp(20px,4vw,56px) 120px;background-position:0 28px}
 .work h2 em{font-size:1.25em}
 .albums{display:grid;gap:clamp(80px,9vw,140px);max-width:1240px;margin:0 auto}
 .album-panel{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(70px,10vw,150px);align-items:center}
@@ -361,9 +361,9 @@ dialog{padding:0;border:0;max-width:none;max-height:none;color:var(--ink)}
 .sheet-art strong{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(30px,3vw,46px);line-height:1.05}
 
 /* cursor */
-.arrow-cursor{display:none;position:fixed;left:0;top:0;width:21px;height:27px;pointer-events:none;z-index:2147483647;mix-blend-mode:difference;transform:translate3d(-100px,-100px,0);will-change:transform}
-.arrow-cursor svg{width:100%;height:100%;overflow:visible;transition:transform .25s var(--ease)}
-.arrow-cursor.over svg{transform:scale(1.35)}
+.arrow-cursor{display:none;position:fixed;left:0;top:0;width:24px;height:24px;pointer-events:none;z-index:2147483647;mix-blend-mode:difference;transform:translate3d(-100px,-100px,0);will-change:transform}
+.arrow-cursor svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:2% 3%;transition:transform .25s var(--ease)}
+.arrow-cursor.over svg{transform:scale(1.3)}
 @media (hover:hover) and (pointer:fine){html.custom-cursor:not(.cursor-native),html.custom-cursor:not(.cursor-native) *{cursor:none!important}.custom-cursor:not(.cursor-native) .arrow-cursor{display:block}}
 
 .ace-cursor{display:none;position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:34px;height:48px;border-radius:5px;background:#fffdf6;box-shadow:0 6px 14px #13180f55,inset 0 0 0 1px #30331f22;font-family:var(--serif);color:var(--deep);transform:translate3d(-200px,-200px,0);will-change:transform}
@@ -469,3 +469,13 @@ dialog{padding:0;border:0;max-width:none;max-height:none;color:var(--ink)}
   .sheet-header h2{text-align:left}
 }
 @media (max-width:380px){.folder-grid{grid-template-columns:1fr 1fr;gap:40px 10px}}
+
+/* phones and tablets: keep scrolling light (no blur on reveals, no fixed blur layers) */
+@media (hover:none),(pointer:coarse){
+  .reveal{filter:none;transform:translateY(24px);transition:opacity .7s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+  .reveal.in{transform:none}
+  .fd{filter:none}
+  .project-dialog::backdrop{backdrop-filter:none}
+  .hero-nav nav{backdrop-filter:none;background:#faf8eef2}
+  #leaf-canvas{height:100lvh}
+}
