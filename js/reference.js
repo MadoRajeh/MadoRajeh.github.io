@@ -409,7 +409,7 @@
     } else if (item.media) {
       media = item.media.map(function (m) { return '<figure><img src="' + esc(m[0]) + '" alt="' + esc(m[1]) + '" loading="lazy" decoding="async"><figcaption>' + esc(m[1]) + '</figcaption></figure>'; }).join('');
     } else {
-      media = '<div class="sheet-art" style="--fc:' + item.colour + '" aria-hidden="true"><span>ar.</span><strong>' + esc(item.heading) + '</strong></div>';
+      media = '<div class="sheet-art" style="--fc:' + item.colour + '" aria-hidden="true"><span>ar</span><strong>' + esc(item.heading) + '</strong></div>';
     }
     var creative = !!(item.video || item.image);
     var copy = creative
