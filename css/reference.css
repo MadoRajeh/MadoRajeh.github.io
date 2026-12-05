@@ -84,7 +84,8 @@ p{margin:0 0 1em}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* marquee */
-.tool-strip{overflow:hidden;background:var(--olive);color:var(--ivory);padding:18px 0;transform:rotate(-1.2deg);margin:0 -2vw;box-shadow:0 12px 30px #30331f30;position:relative;z-index:2}
+.tool-strip{position:relative;z-index:2;overflow:hidden;background:linear-gradient(178.8deg,var(--paper) 50%,var(--deep) 50%);padding:calc(1.3vw + 12px) 0}
+.tool-band{background:var(--olive);color:var(--ivory);padding:18px 0;transform:rotate(-1.2deg);margin:0 -3vw;box-shadow:0 12px 30px #0000004d;overflow:hidden}
 .marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite}
 .tool-strip:hover .marquee-track{animation-play-state:paused}
 .tool-run{display:flex;gap:56px;padding-right:56px}
@@ -96,7 +97,7 @@ p{margin:0 0 1em}
 .dark-grid{position:relative;background-color:var(--deep);color:var(--ivory);background-image:linear-gradient(#ede8d00d 1px,transparent 1px),linear-gradient(90deg,#ede8d00d 1px,transparent 1px);background-size:56px 56px}
 .dark-grid .eyebrow{color:var(--gold)}
 .dark-grid .section-lead>p:last-child{color:#ede8d0b3}
-.work{padding:calc(clamp(120px,12vw,180px) + 2.2vw) clamp(20px,4vw,56px) 120px;margin-top:calc(-24px - 2.2vw)}
+.work{padding:clamp(110px,11vw,170px) clamp(20px,4vw,56px) 120px}
 .work h2 em{font-size:1.25em}
 .albums{display:grid;gap:clamp(80px,9vw,140px);max-width:1240px;margin:0 auto}
 .album-panel{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(70px,10vw,150px);align-items:center}
