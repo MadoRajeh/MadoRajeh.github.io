@@ -28,12 +28,12 @@ p{margin:0 0 1em}
 
 /* pill word + pill button */
 .pill-word{display:inline-block;font-family:var(--serif);font-style:italic;font-weight:400;background:var(--olive);color:var(--ivory);padding:.02em .42em .1em;border-radius:999px;line-height:1;transform:rotate(-2deg);box-shadow:0 10px 24px #30331f30}
-.pill-button{position:relative;display:inline-grid;overflow:hidden;align-items:center;justify-items:center;height:58px;padding:0 34px;border:0;border-radius:999px;background:var(--olive);color:var(--ivory);font-weight:600;font-size:13px;letter-spacing:.18em;text-decoration:none;cursor:pointer;box-shadow:0 14px 30px #30331f2e;transition:background .4s,box-shadow .4s;will-change:transform}
+.pill-button{position:relative;display:inline-grid;overflow:hidden;align-items:center;justify-items:center;height:58px;padding:0 34px;--fill:var(--olive);--ring-c:var(--gold);border:3px solid transparent;border-radius:999px;color:var(--ivory);font-weight:600;font-size:13px;letter-spacing:.18em;text-decoration:none;cursor:pointer;box-shadow:0 14px 30px #30331f2e;will-change:transform}
 .pill-button>span{grid-area:1/1;transition:transform .55s var(--ease)}
 .pill-button>span+span{transform:translateY(260%)}
 .pill-button:hover>span:first-child,.pill-button:focus-visible>span:first-child{transform:translateY(-260%)}
 .pill-button:hover>span+span,.pill-button:focus-visible>span+span{transform:none}
-.pill-button:hover{background:var(--ink);box-shadow:0 18px 36px #30331f40}
+.pill-button:hover{--fill:var(--ink);box-shadow:0 18px 36px #30331f40}
 .pill-button::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#fff5 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
 .pill-button:hover::after{transform:translateX(120%);transition:transform .9s ease}
 .underlink{display:inline-block;font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:3px;transition:background-size .5s var(--ease)}
@@ -133,8 +133,8 @@ p{margin:0 0 1em}
 .creative-panel .album-art:hover .album-cover,.creative-panel .album-art:focus-visible .album-cover{transform:translate(5%) rotate(2.5deg) scale(1.03)}
 .album-copy h3{font-family:var(--display);font-weight:800;font-size:clamp(30px,3.4vw,50px);letter-spacing:-.03em;margin-bottom:22px}
 .album-copy p{color:#ede8d0b8;max-width:440px;margin-bottom:34px;font-size:17px}
-.dark-grid .pill-button{background:var(--ivory);color:var(--deep)}
-.dark-grid .pill-button:hover{background:var(--gold)}
+.dark-grid .pill-button{--fill:var(--ivory);--ring-c:#e9c766;color:var(--deep)}
+.dark-grid .pill-button:hover{--fill:var(--gold);--ring-c:var(--ivory)}
 .collection-fallback{display:none;text-align:center;margin-top:60px}
 
 /* closer look */
@@ -270,8 +270,8 @@ p{margin:0 0 1em}
 .contact h2{font-size:clamp(40px,6vw,96px)}
 .contact .pill-word{background:var(--ivory);color:var(--olive)}
 .contact-content>p:not(.eyebrow){margin:34px 0 40px;font-size:clamp(16px,1.4vw,19px);color:#ede8d0c8}
-.contact .pill-button{background:var(--ivory);color:var(--olive)}
-.contact .pill-button:hover{background:var(--gold);color:var(--deep)}
+.contact .pill-button{--fill:var(--ivory);--ring-c:#e9c766;color:var(--olive)}
+.contact .pill-button:hover{--fill:var(--gold);--ring-c:var(--ivory);color:var(--deep)}
 .contact-email{margin:30px 0 14px;font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.4vw,32px);text-decoration:none}
 footer{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:30px clamp(20px,4vw,56px);background:var(--deep);color:#ede8d0b8;font-size:13px}
 footer p{margin:0;letter-spacing:.1em}
@@ -498,4 +498,21 @@ dialog{padding:0;border:0;max-width:none;max-height:none;color:var(--ink)}
   .reveal.in{opacity:1;transform:none}
   /* the tool bar keeps its own layer so it is ready before it scrolls into view */
   .marquee-track{will-change:transform}
+}
+
+/* main buttons: a gold light travels round the outline */
+@property --ring{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --fill{syntax:'<color>';inherits:false;initial-value:#56532d}
+.pill-button{background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--ring),#0000 0 35%,var(--ring-c) 84%,#fff3c4 87%,#0000 88%) border-box,linear-gradient(#c9a24a55,#c9a24a55) border-box;animation:ringSpin 3.2s linear infinite;transition:--fill .4s,box-shadow .4s}
+@keyframes ringSpin{to{--ring:360deg}}
+/* highlighted words wiggle as they pop in */
+.reveal.in .pill-word{animation:pillWiggle 1s cubic-bezier(.36,.07,.19,.97) .45s both}
+@keyframes pillWiggle{0%{transform:rotate(-2deg) scale(1)}16%{transform:rotate(-9deg) scale(1.08)}32%{transform:rotate(6deg) scale(1.08)}48%{transform:rotate(-5deg) scale(1.04)}64%{transform:rotate(2deg) scale(1.02)}80%{transform:rotate(-3.5deg) scale(1)}100%{transform:rotate(-2deg) scale(1)}}
+/* the two collections cross in: systems from the left, creative from the right */
+.album-panel.reveal{transform:translateX(calc(-1 * min(110px,18vw)))}
+.album-panel.creative-panel.reveal{transform:translateX(min(110px,18vw))}
+.album-panel.reveal.in{transform:none}
+@media (prefers-reduced-motion:reduce){
+  .pill-button,.reveal.in .pill-word{animation:none}
+  .album-panel.reveal,.album-panel.creative-panel.reveal{transform:none}
 }
