@@ -1,0 +1,145 @@
+/* Live sky + coral accent. Palette stays olive / ivory / gold; coral #d97565 is the 10% accent. */
+:root{--coral:#d97565}
+
+/* design tokens: 4-point spacing, three-layer depth (soft ambient shadow, tight contact shadow,
+   thin edge highlight), and at night each raised surface is a step lighter than the one below */
+:root{
+  --depth-light:0 16px 32px -12px #30331f40,0 2px 4px #30331f1f,inset 0 1px 0 #ffffffb3;
+  --depth-dark:0 16px 32px -12px #00000080,0 2px 4px #00000059,inset 0 1px 0 #ffffff1a;
+  --night-0:#0e1a22;--night-1:#172a35;--night-2:#1d323e;--night-3:#243b48;--night-4:#2c4554;
+}
+
+/* ---------- sky layers inside the top section ---------- */
+.sky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;--px:0px;--py:0px;--cloud:.1;--haze:.1}
+.sky-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.sky-dawn{background:linear-gradient(180deg,#f1cfa4 0%,#f5e2c2 32%,#f4ecd6 60%,#f4ecd600 84%),radial-gradient(70% 40% at 16% 72%,#d9756530,#d9756500)}
+.sky-dusk{background:linear-gradient(180deg,#e7b47e 0%,#efcf9f 28%,#f2e2c3 56%,#f2e2c300 84%),radial-gradient(60% 44% at 84% 72%,#d9756542,#d9756500)}
+/* night: blue-grey night sky, only a hint of olive near the ground */
+.sky-night{background:linear-gradient(0deg,#1a2219 0%,#1a221900 32%),radial-gradient(120% 88% at 50% 16%,#24404d 0%,var(--night-1) 44%,var(--night-0) 100%)}
+html[data-sky=dawn] .sky-dawn,html[data-sky=dusk] .sky-dusk,html[data-sky=night] .sky-night{opacity:1}
+
+.sky-stars{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;transform:translate3d(calc(var(--px) * .4),calc(var(--py) * .4),0)}
+.sky-stars i{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;animation:twinkle 4.5s ease-in-out infinite alternate}
+.sky-stars i+i{animation-duration:6.5s;animation-delay:-2s}
+@keyframes twinkle{from{opacity:.36}to{opacity:1}}
+html[data-sky=night] .sky-stars{opacity:calc(1 - var(--cloud) * .84)}
+html[data-sky=dawn] .sky-stars,html[data-sky=dusk] .sky-stars{opacity:calc(.24 - var(--cloud) * .2)}
+
+/* sun and moon: placed by the script along a real-time arc, rising on the left and setting on the right */
+.sky-orb,.sky-moon{--s:clamp(160px,15vw,240px);position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  transform:translate3d(var(--px),var(--py),0);transition:left 1.2s var(--ease-soft),top 1.2s var(--ease-soft),opacity 1.4s ease}
+.sky-orb{left:var(--sx,30%);top:var(--sy,20%);opacity:calc(var(--so,1) * (1 - var(--cloud) * .52));
+  background:radial-gradient(circle closest-side,#fbe9b0 0 26%,#f2cf72 28%,#efc867b0 36%,#e7b34c3d 62%,#e7b34c00 100%)}
+html[data-sky=dawn] .sky-orb,html[data-sky=dusk] .sky-orb{background:radial-gradient(circle closest-side,#fde6bd 0 26%,#f3b98c 28%,#eea777c0 36%,#d9756545 62%,#d9756500 100%)}
+.sky-moon{left:var(--mx,70%);top:var(--my,20%);opacity:calc(var(--mo,0) * (1 - var(--cloud) * .6));
+  background:radial-gradient(circle closest-side,#ede8d03d 0 28%,#b7c4d02e 36%,#b7c4d012 60%,#b7c4d000 100%)}
+.sky-moon svg{position:absolute;left:36%;top:36%;width:28%;height:28%;overflow:visible}
+.moon-dark{fill:#2c4554;opacity:.7}
+.moon-lit{fill:#f6f1e1}
+html:not([data-sky=night]) .moon-dark{opacity:0}
+html:not([data-sky=night]) .sky-moon{background:none}
+
+.sky-clouds{position:absolute;inset:0;opacity:var(--cloud);transition:opacity 1.6s ease;transform:translate3d(calc(var(--px) * 1.5),calc(var(--py) * .6),0)}
+.sky-clouds i{--c:#fffdf5e8;position:absolute;width:46vw;height:15vw;min-width:320px;min-height:112px;left:0;
+  background:radial-gradient(closest-side at 30% 62%,var(--c),#fffdf500),radial-gradient(closest-side at 55% 42%,var(--c),#fffdf500),radial-gradient(closest-side at 78% 64%,var(--c),#fffdf500);
+  animation:drift 120s linear infinite}
+.sky-clouds i:nth-child(1){top:8%;animation-duration:140s;animation-delay:-20s}
+.sky-clouds i:nth-child(2){top:22%;animation-duration:105s;animation-delay:-70s;transform:scale(.8)}
+.sky-clouds i:nth-child(3){top:4%;animation-duration:165s;animation-delay:-120s}
+.sky-clouds i:nth-child(4){top:30%;animation-duration:125s;animation-delay:-40s}
+@keyframes drift{from{transform:translateX(-50vw)}to{transform:translateX(110vw)}}
+html[data-sky=night] .sky-clouds i{--c:#2c4250d9}
+html[data-sky=dusk] .sky-clouds i,html[data-sky=dawn] .sky-clouds i{--c:#f6dcc0e6}
+html[data-wx=rain] .sky-clouds i,html[data-wx=storm] .sky-clouds i{--c:#cfc9b2e6}
+html[data-sky=night][data-wx=rain] .sky-clouds i,html[data-sky=night][data-wx=storm] .sky-clouds i{--c:#223540e6}
+
+.sky-haze{position:absolute;left:0;right:0;bottom:0;height:68%;opacity:var(--haze);transition:opacity 1.6s ease;background:linear-gradient(0deg,#faf8eef2,#faf8ee00)}
+html[data-sky=night] .sky-haze{background:linear-gradient(0deg,#2c4554e6,#2c455400)}
+html[data-wx=rain] .sky-layer.sky-dull,html[data-wx=storm] .sky-layer.sky-dull{opacity:1}
+.sky-dull{background:linear-gradient(180deg,#b9b49c66,#b9b49c00 76%)}
+html[data-sky=night] .sky-dull{background:linear-gradient(180deg,#070d1266,#070d1200 76%)}
+
+/* ---------- top section at night ---------- */
+.cover h1,.cover-signature p,.cover-note p,.cover-signature span,.cover-note span,.wordmark,.nav-contact,.hero-nav nav a{transition:color 1.2s ease,background .3s,border-color .6s}
+html[data-sky=night] .cover-signature span,html[data-sky=night] .cover-note span{color:#ede8d0a6}
+html[data-sky=night] .cover-note p{color:var(--ivory)}
+html[data-sky=night] .scroll-note{background:var(--night-3);color:var(--ivory);box-shadow:var(--depth-dark)}
+html[data-sky=night] .hero-nav .wordmark{color:var(--ivory)}
+html[data-sky=night] .hero-nav nav{background:var(--night-2);box-shadow:var(--depth-dark)}
+html[data-sky=night] .hero-nav nav a{color:var(--ivory)}
+html[data-sky=night] .hero-nav nav a:hover{background:var(--night-4)}
+html[data-sky=night] .nav-contact{color:var(--ivory);border-color:#ede8d080}
+html[data-sky=night] .cover-grid{opacity:.4}
+.hero-nav nav{box-shadow:var(--depth-light)}
+
+/* ---------- live time and weather pill, centred under the header ---------- */
+.wx-host{position:absolute;left:50%;top:calc(100% - 8px);transform:translateX(-50%);z-index:2;opacity:0;transition:opacity .8s ease}
+.wx-host.ready{opacity:1}
+.wx-chip{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid #56532d1f;border-radius:999px;padding:8px 16px;background:#faf8eee6;color:var(--ink);font:500 12px/16px var(--sans);letter-spacing:.02em;box-shadow:var(--depth-light);cursor:pointer;transition:background .6s,color .6s,border-color .3s}
+.wx-chip:hover,.wx-host.open .wx-chip{border-color:var(--coral)}
+.wx-place{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.wx-time{font-weight:600}
+.wx-ico svg{display:block;width:16px;height:16px;fill:none;stroke:var(--coral);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.wx-temp{font-weight:700;color:var(--coral)}
+.wx-label{color:var(--muted)}
+.wx-more{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-4px);min-width:248px;padding:16px 20px;border-radius:20px;background:var(--cream);box-shadow:var(--depth-light);display:grid;gap:4px;font-size:13px;line-height:20px;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .3s,transform .3s,visibility 0s .3s;text-align:left}
+.wx-more strong{font-family:var(--display);font-size:14px;margin-bottom:4px}
+.wx-switch{justify-self:start;margin-top:8px;padding:0;border:0;background:none;font:500 12px/16px var(--sans);color:var(--coral-deep);cursor:pointer;text-decoration:underline;text-decoration-color:#d9756566;text-underline-offset:4px;transition:text-decoration-color .3s}
+.wx-switch:hover{text-decoration-color:currentColor}
+html[data-sky=night] .wx-switch{color:var(--coral-soft)}
+html[data-sky=off] .sky,html[data-sky=off] .wx-page{display:none}
+.wx-host.is-off .wx-ico{display:none}
+.wx-host.open .wx-more{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s,transform .3s}
+@media (hover:hover) and (pointer:fine){.wx-host:hover .wx-more{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s,transform .3s}}
+html[data-sky=night] .wx-chip{background:var(--night-3);color:var(--ivory);border-color:#ede8d01f;box-shadow:var(--depth-dark)}
+html[data-sky=night] .wx-more{background:var(--night-4);color:var(--ivory);box-shadow:var(--depth-dark)}
+html[data-sky=night] .wx-place,html[data-sky=night] .wx-label{color:#ede8d0a6}
+@media (max-width:700px){
+  .wx-host{top:calc(100% + 4px)}
+  .wx-chip{gap:8px;padding:8px 12px}
+  .wx-place{display:none}
+}
+@media (hover:none),(pointer:coarse){.wx-chip{background:#faf8eef5}html[data-sky=night] .wx-chip{background:var(--night-3)}}
+
+
+@media (prefers-reduced-motion:reduce){
+  .contact .pill-word,.contact .reveal.in .pill-word{animation:none}
+  .sky-clouds i,.sky-stars i{animation:none}
+  .sky-orb{transition:none}
+}
+
+/* ---------- header: menu sits exactly in the middle of the page ---------- */
+.hero-nav nav{position:absolute;left:50%;transform:translateX(-50%)}
+
+/* ---------- coral: only the key notes and the main actions ---------- */
+:root{--coral-soft:#eba99b;--coral-deep:#b85c50;--coral-pale:#f6e1da}
+/* key notes */
+.cover-signature p{color:var(--coral-deep)}
+html[data-sky=night] .cover-signature p{color:var(--coral-soft)}
+.intro-content .pill-word,.closer .pill-word{background:var(--coral);color:#2a1d18}
+.work .section-lead h2 em{color:var(--coral)}
+.case-summary .underlink{color:var(--coral-deep);background-image:linear-gradient(var(--coral),var(--coral))}
+/* the "system." pill on the olive contact section: dark pill with the travelling gold light, like the main buttons */
+.contact .pill-word{border:3px solid transparent;color:var(--ivory);background:linear-gradient(var(--ink),var(--ink)) padding-box,conic-gradient(from var(--ring),#0000 0 35%,#e9c766 84%,#fff3c4 87%,#0000 88%) border-box,linear-gradient(#c9a24a55,#c9a24a55) border-box;animation:ringSpin 3.2s linear infinite}
+.contact .reveal.in .pill-word{animation:pillWiggle 1s cubic-bezier(.36,.07,.19,.97) .45s both,ringSpin 3.2s linear infinite}
+/* the label above "My work": soft cream instead of yellow */
+.work .section-lead .eyebrow,.contact .eyebrow{color:#ede8d0b3}
+/* the main call to action */
+.contact .pill-button{color:var(--coral-deep)}
+.contact .pill-button:hover{--fill:var(--coral);--ring-c:var(--ivory);color:#fff8ef}
+.contact .underlink{color:var(--coral-soft)}
+/* small interaction cues */
+.hero-nav nav a{position:relative}
+.hero-nav nav a::after{content:"";position:absolute;left:18px;right:18px;bottom:4px;height:2px;border-radius:2px;background:var(--coral);transform:scaleX(0);transition:transform .25s ease}
+.hero-nav nav a:hover::after,.hero-nav nav a:focus-visible::after{transform:scaleX(1)}
+.underlink:hover::after,.ticket-action:hover::after,.demo-ticket:hover .ticket-action::after{color:var(--coral)}
+.collection-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:34%;right:34%;bottom:5px;height:3px;border-radius:3px;background:var(--coral)}
+.scroll-progress{background:var(--coral)}
+footer div a:hover{color:var(--coral-soft)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+
+/* ---------- depth on the raised pieces: soft ambient shadow, tight contact shadow, thin edge highlight ---------- */
+.pill-button{box-shadow:0 16px 32px -12px #30331f59,0 2px 4px #30331f2e,inset 0 1px 0 #ffffff2e}
+.pill-word{box-shadow:0 16px 32px -12px #30331f4d,0 2px 4px #30331f26,inset 0 1px 0 #ffffff40}
+.intro-content .pill-word,.closer .pill-word{box-shadow:0 16px 32px -12px #b85c5066,0 2px 4px #b85c5040,inset 0 1px 0 #ffffff59}
+.scroll-note{box-shadow:var(--depth-light)}

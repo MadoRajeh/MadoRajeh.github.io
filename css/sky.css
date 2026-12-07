@@ -1,0 +1,8 @@
+/* Weather on the landing section only: rain and lightning sit above the sky, behind Ahmad. */
+.wx-page{position:absolute;inset:0;z-index:2;pointer-events:none}
+.wx-page canvas{position:absolute;left:0;top:0}
+.wx-page .wx-flash{position:absolute;inset:0;background:#fffbea;opacity:0}
+.wx-page.flash .wx-flash{animation:wxflash 1.1s ease-out}
+@keyframes wxflash{0%{opacity:0}6%{opacity:.4}12%{opacity:.06}18%{opacity:.28}100%{opacity:0}}
+@media print{.wx-page{display:none}}
+
