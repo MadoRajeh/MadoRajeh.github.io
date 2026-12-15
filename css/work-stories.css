@@ -26,16 +26,18 @@
 .chapter-steps{list-style:none;padding:0;margin:28px 0 30px;display:grid;gap:12px;counter-reset:chapter-step}
 .chapter-steps li{font-size:12px;line-height:1.7;color:var(--story-muted);padding-left:62px;position:relative}
 .chapter-steps li>span{color:var(--ivory);font-weight:600;position:absolute;left:0}
-.work-stories .story-button{--py:.5em;--px:calc(var(--py) + (1lh - 1cap)/2);display:inline-flex;align-items:center;justify-content:center;gap:var(--px);padding:var(--py) var(--px);font:600 13px/1.5 var(--sans);min-height:48px;max-width:100%;text-decoration:none;border:1px solid var(--ivory);border-radius:5px;background:var(--ivory);color:#1d2418;transition:background .2s,border-color .2s}
-.story-button .icon{height:1lh;aspect-ratio:1;margin-inline:calc(var(--py) - var(--px));flex-shrink:0;text-align:center;font-size:1em}
-.work-stories .story-button:hover{background:#f7f4e9;border-color:#f7f4e9}
-/* Keep the olive field and ivory invoice dominant. Coral marks the action. */
-#story-invoice .story-button {
-  background:var(--coral);border-color:var(--coral);color:var(--deep);
-  margin-top:24px;font-size:15px;min-height:50px;border-radius:999px;
+/* The link keeps a full tap target while the visible button hugs its label. */
+.work-stories .story-button {
+  display:inline-flex;align-items:center;justify-content:center;
+  font:600 14px/1.5 var(--sans);min-height:48px;max-width:100%;
+  text-decoration:none;touch-action:manipulation;
 }
-#story-invoice .story-button:is(:hover,:focus-visible) {background:var(--coral-soft);border-color:var(--coral-soft)}
-#story-invoice .story-button svg {width:1lh}
+.story-face {border:1px solid var(--ivory);border-radius:5px;background:var(--ivory);color:#1d2418}
+.story-button:hover .story-face {background:#f7f4e9;border-color:#f7f4e9}
+/* Keep the olive field and ivory invoice dominant. Coral marks the action. */
+#story-invoice .story-button {margin-top:24px;font-size:15px;min-height:50px}
+#story-invoice .story-face {background:var(--coral);border-color:var(--coral);color:var(--deep);border-radius:999px}
+#story-invoice .story-button:is(:hover,:focus-visible) .story-face {background:var(--coral-soft);border-color:var(--coral-soft)}
 #story-invoice .chapter-note {margin-top:12px;font-size:12px;line-height:1.6}
 #story-invoice .chapter-steps {border-top:1px solid var(--story-line);padding-top:22px;margin:24px 0 0}
 #story-invoice .chapter-steps li {padding-left:72px}
@@ -43,6 +45,8 @@
 .work-stories .story-secondary{display:flex;align-items:center;gap:12px;min-height:44px;width:fit-content;max-width:100%;margin-top:18px;text-decoration:underline;text-underline-offset:5px;font-size:12px}
 .chapter-copy>p.chapter-note{font-size:10px;line-height:1.8;margin-top:20px;max-width:320px}
 .work-stories a:focus-visible,.work-stories summary:focus-visible{outline:2px solid #e78978;outline-offset:6px}
+.work-stories .story-button:focus-visible {outline:none}
+.story-button:focus-visible .story-face {outline:2px solid var(--ivory);outline-offset:3px}
 .story-art{min-width:0}
 .story-art figcaption{font-size:9px;color:var(--story-muted);line-height:1.7;margin-top:18px}
 .invoice-art{padding:22px 22px 0;background:#56532d4d;border-radius:10px}
@@ -96,5 +100,5 @@
 .library-items a:hover strong{text-decoration:underline;text-underline-offset:4px}
 @media(min-width:1050px) and (prefers-reduced-motion:no-preference){.stories-index a{transition:color .2s,border-color .2s}}
 @media(max-width:1050px){.stories-layout{grid-template-columns:125px minmax(0,1fr);gap:26px}.chapter-grid{grid-template-columns:1fr;gap:36px}.chapter-copy h3{font-size:38px}.chapter-copy>p{max-width:500px}.chapter-steps{margin-block:24px}.story-art{width:100%;max-width:480px}.invoice-art{padding:28px 35px 0}.invoice-preview-head>span:last-child{font-size:42px}.invoice-preview{padding:30px}.invoice-preview-items>div{font-size:11px}.invoice-preview-meta{font-size:10px}.stories-library{gap:32px}}
-@media(max-width:650px){.work-stories{padding:72px 22px 64px}.stories-heading h2{font-size:clamp(35px,9vw,48px);margin-top:20px}.stories-intro{display:block;padding-bottom:28px}.stories-intro p{font-size:14px}.stories-intro>span{display:block;text-align:left;margin-top:22px;font-size:8px} .stories-intro>span br::after{content:' · '}.stories-layout{display:block}.stories-index{position:static;flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding:20px 0 0}.stories-index p{display:none}.stories-index a{gap:7px;font-size:10px}.stories-index a span{font-size:8px}.work-chapter{padding:38px 0 44px;scroll-margin-top:85px}.chapter-topline{flex-wrap:wrap;gap:8px;font-size:8px;margin-bottom:25px}.chapter-topline>span:last-child{font-size:7px}.chapter-copy h3{font-size:34px}.chapter-copy>p{font-size:14px}.chapter-grid{gap:32px}.chapter-steps li{font-size:12px}.work-stories .story-button{font-size:12px;min-height:48px}.story-art{max-width:100%}.invoice-art{padding:24px 22px 0}.invoice-preview{padding:24px 19px}.invoice-preview-head{margin-bottom:32px}.invoice-preview-head>span:last-child{font-size:35px}.invoice-preview-meta{font-size:8px}.invoice-preview-items>div{font-size:9px}.data-art{padding:24px 16px}.data-preview-row{grid-template-columns:60px minmax(0,1fr) 48px;gap:7px;font-size:8px}.data-preview-row code{font-size:8px}.code-art{padding:0 16px 18px}.code-preview pre{font-size:10px}.code-preview-bar{font-size:8px}.code-result{gap:6px;font-size:7px}.stories-library{display:block;padding-top:48px}.library-heading{margin-bottom:30px}.library-heading h3{font-size:32px}.library-folders summary{font-size:14px}.library-items a{padding-block:20px}}
+@media(max-width:650px){.work-stories{padding:72px 22px 64px}.stories-heading h2{font-size:clamp(35px,9vw,48px);margin-top:20px}.stories-intro{display:block;padding-bottom:28px}.stories-intro p{font-size:14px}.stories-intro>span{display:block;text-align:left;margin-top:22px;font-size:8px} .stories-intro>span br::after{content:' · '}.stories-layout{display:block}.stories-index{position:static;flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding:20px 0 0}.stories-index p{display:none}.stories-index a{gap:7px;font-size:10px}.stories-index a span{font-size:8px}.work-chapter{padding:38px 0 44px;scroll-margin-top:85px}.chapter-topline{flex-wrap:wrap;gap:8px;font-size:8px;margin-bottom:25px}.chapter-topline>span:last-child{font-size:7px}.chapter-copy h3{font-size:34px}.chapter-copy>p{font-size:14px}.chapter-grid{gap:32px}.chapter-steps li{font-size:12px}.work-stories .story-button{font-size:13px}.story-art{max-width:100%}.invoice-art{padding:24px 22px 0}.invoice-preview{padding:24px 19px}.invoice-preview-head{margin-bottom:32px}.invoice-preview-head>span:last-child{font-size:35px}.invoice-preview-meta{font-size:8px}.invoice-preview-items>div{font-size:9px}.data-art{padding:24px 16px}.data-preview-row{grid-template-columns:60px minmax(0,1fr) 48px;gap:7px;font-size:8px}.data-preview-row code{font-size:8px}.code-art{padding:0 16px 18px}.code-preview pre{font-size:10px}.code-preview-bar{font-size:8px}.code-result{gap:6px;font-size:7px}.stories-library{display:block;padding-top:48px}.library-heading{margin-bottom:30px}.library-heading h3{font-size:32px}.library-folders summary{font-size:14px}.library-items a{padding-block:20px}}
 @media(prefers-reduced-motion:reduce){.work-stories *{transition:none!important}.invoice-preview{transform:none}}
