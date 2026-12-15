@@ -29,6 +29,17 @@
 .work-stories .story-button{--py:.5em;--px:calc(var(--py) + (1lh - 1cap)/2);display:inline-flex;align-items:center;justify-content:center;gap:var(--px);padding:var(--py) var(--px);font:600 13px/1.5 var(--sans);min-height:48px;max-width:100%;text-decoration:none;border:1px solid var(--ivory);border-radius:5px;background:var(--ivory);color:#1d2418;transition:background .2s,border-color .2s}
 .story-button .icon{height:1lh;aspect-ratio:1;margin-inline:calc(var(--py) - var(--px));flex-shrink:0;text-align:center;font-size:1em}
 .work-stories .story-button:hover{background:#f7f4e9;border-color:#f7f4e9}
+/* Keep the olive field and ivory invoice dominant. Coral marks the action. */
+#story-invoice .story-button {
+  background:var(--coral);border-color:var(--coral);color:var(--deep);
+  margin-top:24px;font-size:15px;min-height:50px;border-radius:999px;
+}
+#story-invoice .story-button:is(:hover,:focus-visible) {background:var(--coral-soft);border-color:var(--coral-soft)}
+#story-invoice .story-button svg {width:1lh}
+#story-invoice .chapter-note {margin-top:12px;font-size:12px;line-height:1.6}
+#story-invoice .chapter-steps {border-top:1px solid var(--story-line);padding-top:22px;margin:24px 0 0}
+#story-invoice .chapter-steps li {padding-left:72px}
+@media(max-width:360px) {#story-invoice .story-button {font-size:13px}}
 .work-stories .story-secondary{display:flex;align-items:center;gap:12px;min-height:44px;width:fit-content;max-width:100%;margin-top:18px;text-decoration:underline;text-underline-offset:5px;font-size:12px}
 .chapter-copy>p.chapter-note{font-size:10px;line-height:1.8;margin-top:20px;max-width:320px}
 .work-stories a:focus-visible,.work-stories summary:focus-visible{outline:2px solid #e78978;outline-offset:6px}
