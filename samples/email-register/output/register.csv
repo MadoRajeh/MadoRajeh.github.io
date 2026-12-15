@@ -1,0 +1,5 @@
+﻿message_id,received_at,sender,subject,request_type,state,due_date,owner,label
+msg-001,2026-12-14T01:00:00+00:00,omar@example.com,INV-104 needs a corrected purchase order,invoice,waiting,2026-12-16,Finance,Waiting
+msg-002,2026-12-14T02:15:00+00:00,lena@example.com,Review campaign brief v03,campaign,action,2026-12-18,Marketing,Action
+msg-003,2026-12-14T03:00:00+00:00,eli@example.com,Review new starter access request,access,action,2026-12-15,Technical,Action
+msg-004,2026-12-14T04:00:00+00:00,maya@example.com,Approved meeting notes,general,reference,,Operations,Reference

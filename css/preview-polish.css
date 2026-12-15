@@ -1,0 +1,49 @@
+/* Local preview spacing pass. Existing palettes, typography and page structures stay in place. */
+.case-main .case-callout{gap:20px 28px;align-items:center}
+.case-main .case-callout>a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin:0}
+.case-main .case-callout>a:not(.button){padding-block:8px;text-decoration:underline;text-underline-offset:5px}
+.case-main .case-callout>h3{flex-basis:100%}
+.site-footer>div{flex-wrap:wrap;gap:12px 24px}
+.site-footer>div a{display:inline-flex;align-items:center;min-height:44px}
+.archive-card .text-link{display:inline-flex;align-items:center;min-height:44px;align-self:flex-start}
+.btn-row,.ctas{gap:16px 24px}
+.contact-box .ctas{gap:16px 24px}
+.btn-row .btn,.ctas .btn{margin-left:0}
+.social-row{gap:16px}
+.doc-footer .footer-contact-links,.creative-footer-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px 24px}
+.footer-contact-links a,.creative-footer-links a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;max-width:100%}
+.doc-footer .footer-contact-links a::after{content:none}
+.demo-nav{gap:12px}
+.demo-nav a{min-height:44px;display:inline-flex;align-items:center}
+.actions{gap:16px 24px}
+.actions>button,.actions>a,.pagination>button{min-height:44px}
+.actions>a:not(.button){display:inline-flex;align-items:center;padding-block:8px}
+.knowledge-page .knowledge-nav{gap:12px}
+.knowledge-page .sources{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.knowledge-page .sources a{display:inline-flex;align-items:center;min-height:44px;margin:0}
+.contact-content>.underlink{margin-block:8px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.collection-header>a,.collection-header>.text-button{min-height:44px;display:inline-flex;align-items:center}
+.collection-tabs{row-gap:12px}
+.collection-tabs button{min-height:52px}
+.start-guide{margin-block:48px;padding-block:32px;border-top:1px solid var(--line)}
+.start-guide>h2{font-size:clamp(1.8rem,3vw,2.6rem);margin:12px 0 20px}
+.start-guide>p{max-width:850px}
+.start-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:30px 0}
+.start-steps h3{font-size:1.3rem;margin-bottom:14px}
+.start-steps p{font-size:.95rem}
+.start-guide details{padding:20px 0;border-top:1px solid var(--line)}
+.start-guide summary{cursor:pointer;font-weight:600}
+.start-guide details p{margin-top:14px;max-width:850px}
+.start-guide .start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:28px}
+.start-actions>a{display:inline-flex;align-items:center;min-height:44px;margin:0;max-width:100%}
+.start-actions>a:not(.button){text-decoration:underline;text-underline-offset:5px}
+.audit-skip{position:fixed;top:12px;left:12px;z-index:1000;padding:12px 18px;background:var(--paper,#ede8d0);color:var(--ink,#30331f);transform:translateY(-180%)}
+.audit-skip:focus{transform:translateY(0)}
+.two-column>div{min-width:0}
+.two-column pre{max-width:100%}
+.case-main>.source-disclosure{margin-top:28px;font-size:.85rem}
+@media(max-width:650px){
+  .start-steps{grid-template-columns:1fr;gap:28px}
+  .knowledge-page .sources{align-items:flex-start;flex-direction:column;gap:12px}
+  .btn-row,.ctas{row-gap:16px}
+}

@@ -1,0 +1,36 @@
+EXAMPLE PROJECT FOLDER PLAN / FICTIONAL PROJECT
+
+Project: Harbour / December campaign
+Record owner: Operations
+Access: project team; restricted finance and HR records remain separate
+
+Harbour/2026-12_Campaign/
+  00_Admin/
+    brief.md
+    owners-and-deadlines.md
+    decision-log.md
+  01_Inputs/
+    2026-12-14_EmailMetadata_SOURCE.csv
+  02_Working/
+    2026-12-15_Harbour_CampaignBrief_v03_DRAFT.docx
+  03_Approved/
+    2026-12-16_Harbour_CampaignBrief_v03_APPROVED.pdf
+  04_Reports/
+    2026-12_WeeklySummary.pdf
+  99_Archive/
+    2026-12-13_Harbour_CampaignBrief_v02_SUPERSEDED.docx
+
+PROPOSED MOVES (review before applying; this file moves nothing)
+brief FINAL v3.docx -> 02_Working/2026-12-15_Harbour_CampaignBrief_v03_DRAFT.docx
+brief approved.pdf -> 03_Approved/2026-12-16_Harbour_CampaignBrief_v03_APPROVED.pdf
+emails-export.csv -> 01_Inputs/2026-12-14_EmailMetadata_SOURCE.csv
+brief old.docx -> 99_Archive/2026-12-13_Harbour_CampaignBrief_v02_SUPERSEDED.docx
+
+APPROVAL RULE
+Do not infer approval from a filename. Link the approver's decision, approval
+date and exact version in decision-log.md before labelling it APPROVED.
+
+BEFORE APPLYING
+Check destination collisions, permissions, relative links and retention rules.
+Preserve original exports and keep a reviewed old-path/new-path manifest.
+Folder paths above describe example outputs, not additional files in this pack.

@@ -1,0 +1,4 @@
+﻿source_line,message_id,reason
+7,msg-005,Missing or malformed sender address
+8,,Missing message_id
+9,msg-006,received_at must include a timezone

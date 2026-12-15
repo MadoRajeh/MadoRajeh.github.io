@@ -1,0 +1,9 @@
+message_id,received_at,sender,subject,request_type,state,due_date
+msg-001,2026-12-14T09:00:00+08:00,omar@example.com,INV-104 needs a corrected purchase order,invoice,waiting,2026-12-16
+msg-002,2026-12-14T10:15:00+08:00,lena@example.com,Review campaign brief v03,campaign,action,2026-12-18
+msg-003,2026-12-14T11:00:00+08:00,eli@example.com,Review new starter access request,access,action,2026-12-15
+msg-004,2026-12-14T12:00:00+08:00,maya@example.com,Approved meeting notes,general,reference,
+msg-001,2026-12-14T09:00:00+08:00,omar@example.com,INV-104 needs a corrected purchase order,invoice,waiting,2026-12-16
+msg-005,2026-12-14T13:00:00+08:00,,Missing sender example,general,action,2026-12-17
+,2026-12-14T14:00:00+08:00,maya@example.com,Missing message ID example,general,reference,
+msg-006,2026-12-14T15:00:00,maya@example.com,Ambiguous timezone example,general,reference,

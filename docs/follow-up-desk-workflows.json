@@ -1,0 +1,207 @@
+[
+  {
+    "id": "followUpDeskApi",
+    "name": "Follow-up desk | intake, queue and briefing",
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "timezone": "Asia/Manila"
+    },
+    "nodes": [
+      {
+        "id": "desk-webhook",
+        "name": "Portfolio request",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "webhookId": "follow-up-desk-local",
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "follow-up-desk",
+          "responseMode": "responseNode",
+          "options": {}
+        }
+      },
+      {
+        "id": "desk-routing",
+        "name": "Route by responsibility (no AI)",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          260,
+          0
+        ],
+        "parameters": {
+          "jsCode": "const body = $input.first().json.body || {};\nconst routes = {invoice:{owner:'Omar Haddad',team:'Finance'},marketing:{owner:'Lena Cruz',team:'Marketing'},access:{owner:'Eli Morgan',team:'Technical'},operations:{owner:'Maya Santos',team:'Operations'}};\nreturn [{json:{...body,routing:routes[body.request?.type] || null}}];"
+        }
+      },
+      {
+        "id": "desk-storage",
+        "name": "Validate and save local record",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          520,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "http://127.0.0.1:4181/internal/desk",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "x-desk-token",
+                "value": "REPLACE_WITH_YOUR_LOCAL_DESK_TOKEN"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json) }}",
+          "options": {
+            "timeout": 15000,
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "desk-response",
+        "name": "Return desk state",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          780,
+          0
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        }
+      }
+    ],
+    "connections": {
+      "Portfolio request": {
+        "main": [
+          [
+            {
+              "node": "Route by responsibility (no AI)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Route by responsibility (no AI)": {
+        "main": [
+          [
+            {
+              "node": "Validate and save local record",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate and save local record": {
+        "main": [
+          [
+            {
+              "node": "Return desk state",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "followUpDeskDaily",
+    "name": "Follow-up desk | daily local briefing",
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "timezone": "Asia/Manila"
+    },
+    "nodes": [
+      {
+        "id": "desk-clock",
+        "name": "Every morning at 08:00 Manila",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "0 8 * * *"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "desk-daily-save",
+        "name": "Save briefing for each demo session",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          280,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "http://127.0.0.1:4181/internal/brief",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "x-desk-token",
+                "value": "REPLACE_WITH_YOUR_LOCAL_DESK_TOKEN"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json) }}",
+          "options": {
+            "timeout": 15000,
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Every morning at 08:00 Manila": {
+        "main": [
+          [
+            {
+              "node": "Save briefing for each demo session",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  }
+]

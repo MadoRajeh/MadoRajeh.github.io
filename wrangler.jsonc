@@ -1,0 +1,30 @@
+{
+  "name": "ahmad-portfolio-demos",
+  "main": "backend/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "PUBLIC_SITE_URL": "https://madorajeh.github.io",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGxM1lkh4_7XPVJZ"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ahmad-portfolio-demos-20261216",
+      "database_id": "94c73020-9d54-45b0-8bba-2bf90a3159e2",
+      "migrations_dir": "backend/migrations"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  },
+  "account_id": "fa887b8b4842d42df1367e714c60f328"
+}

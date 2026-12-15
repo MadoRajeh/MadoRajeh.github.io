@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+node_modules/
+*.sqlite*
+*-private.json
+*.key
+*.pem
+__pycache__/
+*.pyc
+
+*.log
+/NUL/
