@@ -42,43 +42,6 @@
 .two-column>div{min-width:0}
 .two-column pre{max-width:100%}
 
-/* Keep padding and icon spacing proportional to the label. */
-body :is(.button, .actions button, .pagination button, .controls button, .filters button, .story-face),
-.knowledge-page .directory-tools .button,
-body .invoice-page :is(.preset-actions, .invoice-item-row) button,
-body .invoice-page #add-item {
-  --py: .5em;
-  --px: calc(var(--py) + (1lh - 1cap) / 2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--px);
-  padding: var(--py) var(--px);
-}
-:is(.button, .story-face) > .icon {
-  height: 1lh;
-  aspect-ratio: 1;
-  margin-inline: calc(var(--py) - var(--px));
-  flex-shrink: 0;
-  display: inline-grid;
-  place-items: center;
-}
-body :is(.button, .actions button, .pagination button, .controls button, .filters button),
-body .invoice-page .preset-actions button,
-body .invoice-page #add-item {min-height:44px}
-
-/* Independent scale keeps existing hover transforms and magnetic movement intact. */
-@media (prefers-reduced-motion:no-preference) {
-  .button, .story-face {transition:scale 150ms ease-out,background-color .15s,border-color .15s,transform .15s}
-  .pill-button {transition:scale 150ms ease-out,--fill .4s,box-shadow .4s}
-  .hero-nav .nav-contact {transition:scale 150ms ease-out,color 1.2s ease,background .3s,border-color .6s}
-  :where(button:not(.reveal,.wx-chip,.round-close,.ace-card,.album-art,.fd-button)) {transition:scale 150ms ease-out}
-  :is(button:enabled, a.button, a.pill-button, a.nav-contact, a.scroll-note):not([aria-disabled="true"],.ace-card,.album-art,.fd-button):active,
-  .work-stories .story-button:active .story-face {
-    scale:.97;
-    transition:scale 75ms ease-out;
-  }
-}
 .case-main>.source-disclosure{margin-top:28px;font-size:.85rem}
 @media(max-width:650px){
   .start-steps{grid-template-columns:1fr;gap:28px}

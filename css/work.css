@@ -1432,15 +1432,12 @@ body.deck .slide.exiting-push [data-fx] { animation: none !important; opacity: 1
    Kept to a small scale-down with a short ease - the feedback has to land
    inside the press, so it cannot be a spring.
    ===================================================================== */
-.btn:active,
-.social-btn:active,
 .filter-btn:active,
 .work-card:active,
 .work-mini:active,
 .doc-card:active,
 .tool-tile:active,
-.nav-logo:active,
-.badge-legacy:active {
+.nav-logo:active {
   transform: scale(.97);
   transition: transform 90ms ease-out;
 }

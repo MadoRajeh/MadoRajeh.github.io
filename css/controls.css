@@ -1,0 +1,135 @@
+/* Label geometry is shared by native buttons and links styled as buttons.
+   Padded labels, square icon controls and interactive artwork are distinct. */
+body :is(.button,.btn,.badge-legacy,.nav-contact,.scroll-note,.pill-button,.story-face,
+  .hero-nav nav a,.demo-nav a,.knowledge-nav a,.text-button,.collection-tabs button,.collection-header a,
+  .controls button,.actions button,.pagination button,.filters button,
+  .wx-chip,.wx-switch,.bot-reopen,.chat-header button,.chat-form button,.chat-privacy-note button),
+body :is(.actions .button,.site-header .button,.btn-row .btn,.ctas .btn,.final-site-link .btn,.hero-choice a.btn),
+body .invoice-page :is(.preset-actions,.invoice-item-row) button,
+body .invoice-page #add-item,
+body .knowledge-page .directory-tools .button {
+  --py: .5em;
+  --px: calc(var(--py) + (1lh - 1cap) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--px);
+  padding: var(--py) var(--px);
+  box-sizing: border-box;
+  text-align: center;
+  max-inline-size: 100%;
+  touch-action: manipulation;
+}
+:is(.button,.btn,.badge-legacy,.story-face,.scroll-note,.wx-chip,:where(#add-item)) > :is(.icon,.wx-ico),
+.text-button::before {
+  height: 1lh;
+  aspect-ratio: 1;
+  margin-inline: calc(var(--py) - var(--px));
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+}
+body :is(.button,.btn,.badge-legacy,.nav-contact,.scroll-note,.hero-nav nav a,.demo-nav a,
+  .knowledge-nav a,.text-button,.controls button,.actions button,.pagination button,
+  .filters button,.chat-form button,.chat-header button,.bot-reopen),
+body .invoice-page .preset-actions button, body .invoice-page #add-item {min-height:44px}
+body :is(.button,.btn,.badge-legacy,.text-button,.knowledge-nav a,.demo-nav a) {overflow-wrap:anywhere}
+body .badge-legacy,body .nav-contact,body .site-header .button-small {white-space:nowrap;flex-shrink:0}
+body .badge-legacy::after {content:none}
+body :is(.social-btn,.lightbox-close,.round-close) {
+  width:44px;height:44px;padding:0;display:inline-grid;place-items:center;line-height:1;flex-shrink:0;
+}
+body :is(button,a)[hidden] {display:none}
+
+/* The two labels swap in the same cell. Keep the outline and magnetic motion. */
+body :is(.pill-button.magnetic,.sheet-links .pill-button) {display:inline-grid;height:auto;min-height:58px;line-height:1.5}
+body .pill-button > span {min-width:0;overflow-wrap:anywhere}
+.cover .scroll-note .scroll-label {animation:none}
+.hero-nav nav {align-items:center}
+.hero-nav nav a::after {left:var(--px);right:var(--px)}
+.cover .scroll-note {white-space:nowrap}
+.wx-chip::before {content:"";position:absolute;inset:-7px 0}
+.wx-chip {position:relative}
+.wx-more .wx-switch {min-height:40px}
+.collection-tabs {align-items:stretch}
+.collection-tabs button {margin-inline:0;min-width:0;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%)}
+.collection-header,.sheet-header {gap:12px}
+.collection-header > a {text-align:right}
+.roaming-chat-panel .chat-form {align-items:stretch}
+.roaming-chat-panel .chat-form :is(input,button) {min-height:46px;box-sizing:border-box}
+.roaming-chat-panel .chat-form button {flex-shrink:0}
+.roaming-chat-panel .chat-header button {flex-shrink:0}
+.roaming-chat-panel .chat-privacy-note button {min-height:36px}
+body .roaming-bot .bot-dismiss {
+  width:44px;height:44px;right:-4px;top:-10px;border:0;padding:0;
+  background:radial-gradient(circle,#faf8ee 0 13px,#69612f88 13px 14px,transparent 14px);
+}
+
+/* Align neighboring controls even when a label wraps to two lines. */
+.recon-fields {align-items:end}
+.recon-fields label,.directory-tools label,.controls :is(input,select) {min-width:0}
+.recon-fields input,.controls :is(input,select),body .controls button {
+  box-sizing:border-box;min-height:48px;padding-block:.5em;
+}
+.recon-fields input[type=number],.controls input[type=number] {
+  text-align:center;font-variant-numeric:tabular-nums;
+}
+:is(.recon-fields,.controls) input[type=number]::-webkit-inner-spin-button {
+  width:15px;margin-inline-start:-15px;
+}
+.controls {align-items:flex-end}
+.controls label:has(input[type=datetime-local]) {flex-basis:225px}
+.controls label:has(input[type=date]) {flex-basis:165px}
+.controls label:has(input[type=email]) {flex-basis:210px}
+.controls > button {flex:0 0 auto}
+.actions,.sample-actions,.action-row,.ctas,.btn-row,.preset-actions {align-items:center}
+.filters,.pagination,.collection-tabs {gap:12px}
+.pagination {flex-wrap:wrap}
+.pagination span {text-align:center}
+.evidence-links a,.sheet-links a.underlink,.directory-tools a.underlink {display:inline-flex;align-items:center;min-height:44px}
+details:not(.library-folders details) > summary {box-sizing:border-box;min-height:44px;padding-block:.5em;cursor:pointer}
+@media(min-width:761px) and (max-width:900px) {
+  .nav-inner {gap:14px;padding-inline:16px}
+  .nav-links {gap:clamp(10px,calc(10vw - 66px),24px)}
+  .nav-links a {white-space:nowrap}
+}
+@media(max-width:760px) {
+  body :is(.pill-button.magnetic,.sheet-links .pill-button) {min-height:52px}
+  .site-header {flex-wrap:wrap;padding-block:14px}
+  .site-header nav {flex-wrap:wrap;justify-content:center}
+  .site-footer>div {grid-column:1/-1}
+  body .collection-tabs button {font-size:12px;min-height:44px}
+  .collection-header,.sheet-header {flex-wrap:wrap}
+  .controls label {flex:1 1 100%;min-width:0}
+  .controls > button {width:100%}
+  .controls label:has(input) {flex-basis:100%}
+  .recon-fields {grid-template-columns:minmax(0,1fr)}
+  .case-callout,.sample-actions,.action-row,.actions,.start-actions {overflow-wrap:anywhere}
+}
+@media(max-width:550px) {
+  .invoice-page .invoice-item-row {grid-template-columns:75px minmax(0,1fr);gap:10px 16px;align-items:end}
+  .invoice-item-row label:first-child {grid-column:1/-1}
+  .invoice-page .invoice-item-row button {grid-column:2;justify-self:end}
+  .invoice-page .invoice-item-row {padding-bottom:18px;border-bottom:1px solid #69612f33}
+  .invoice-page .preset-actions {gap:10px}
+  .directory-tools .button {width:100%}
+  .knowledge-page .directory-tools {gap:14px}
+  .pagination {gap:10px}
+  .pagination span {order:-1;flex-basis:100%}
+}
+
+/* Scale separately from transform so hover, weather and flip effects still work. */
+@media(prefers-reduced-motion:no-preference) {
+  :where(button,summary), .story-face, .badge-legacy, .demo-nav a, .knowledge-nav a,
+  .bot-reopen, .scroll-note {transition:scale 150ms ease-out,background-color .15s,border-color .15s}
+  .btn,.button,.social-btn {transition:scale 150ms ease-out,transform .2s,background-color .15s,border-color .15s,color .15s,box-shadow .2s}
+  .hero-nav .nav-contact,.hero-nav nav a,.wx-chip {transition:scale 150ms ease-out,color .6s,background .3s,border-color .3s}
+  .pill-button {transition:scale 150ms ease-out,--fill .4s,box-shadow .4s}
+  .round-close {transition:scale 150ms ease-out,transform .5s var(--ease),background .3s}
+  body :is(button:enabled,summary,a.button,a.btn,a.badge-legacy,a.social-btn,
+    a.pill-button,a.nav-contact,a.scroll-note,.hero-nav nav a,.knowledge-nav a,.demo-nav a,.collection-header a):not([aria-disabled=true]):active,
+  .work-stories .story-button:active .story-face {
+    scale:.97;
+    transition:scale 75ms ease-out;
+  }
+}
