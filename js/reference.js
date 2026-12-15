@@ -52,29 +52,115 @@
     requestAnimationFrame(step);
   }, { threshold: 0.6 });
 
-  /* ---------- tool marquee: always wider than the screen, same speed everywhere ---------- */
+  /* ---------- draggable tools ribbon ---------- */
   (function () {
     var track = $('.marquee-track'); if (!track) return;
-    var runs = $$('.tool-run', track); if (runs.length < 2) return;
-    var baseHTML = runs[0].innerHTML;
-    var lastW = 0;
-    function fill() {
-      var vw = Math.max(doc.clientWidth, window.innerWidth);
-      if (vw === lastW) return; lastW = vw;
-      runs.forEach(function (run) { run.innerHTML = baseHTML; });
-      var one = runs[0].getBoundingClientRect().width || 1;
-      var copies = Math.max(1, Math.ceil((vw * 1.2) / one));
-      var html = '';
-      for (var i = 0; i < copies; i++) html += baseHTML;
-      runs.forEach(function (run) { run.innerHTML = html; });
-      var runW = runs[0].getBoundingClientRect().width;
-      var speed = reduce ? 25 : 70; /* pixels per second */
-      track.style.animationDuration = (runW / speed).toFixed(2) + 's';
+    var band = track.parentElement, run = track.firstElementChild;
+    var motion = matchMedia('(prefers-reduced-motion: reduce)');
+    var width = 0, x = 0, velocity = -70, drag = null;
+    var visible = true, paused = false, raf = 0, last = 0;
+    band.tabIndex = 0;
+    band.setAttribute('role', 'group');
+    band.setAttribute('aria-label', 'Drag or use the left and right arrow keys to browse tools. Space pauses or resumes scrolling.');
+
+    function paintTrack() {
+      if (!width) return;
+      x %= width;
+      if (x > 0) x -= width;
+      track.style.transform = 'translate3d(' + x + 'px,0,0)';
     }
-    fill();
-    var timer;
-    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(fill, 150); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = 0; fill(); });
+    function measure() {
+      // Measure the unrotated run, including its trailing gap, for a seamless wrap.
+      var next = parseFloat(getComputedStyle(run).width);
+      if (!next) return;
+      if (width) x *= next / width;
+      width = next;
+      var copies = 1 + Math.ceil(band.clientWidth / width);
+      while (track.childElementCount < copies) {
+        var clone = run.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        track.appendChild(clone);
+      }
+      while (track.childElementCount > copies) track.lastElementChild.remove();
+      paintTrack();
+    }
+    measure();
+    if ('ResizeObserver' in window) {
+      var sizes = new ResizeObserver(measure);
+      sizes.observe(run); sizes.observe(band);
+    } else {
+      window.addEventListener('resize', measure);
+      if (document.fonts) document.fonts.ready.then(measure);
+    }
+
+    function tick(now) {
+      var dt = Math.max(0, Math.min((now - last) / 1000, .05));
+      last = now;
+      // Ease a flick in either direction back to the original 70 px/s drift.
+      velocity += (-70 - velocity) * (1 - Math.exp(-6 * dt));
+      x += velocity * dt;
+      paintTrack();
+      raf = requestAnimationFrame(tick);
+    }
+    function syncMotion() {
+      cancelAnimationFrame(raf);
+      if (drag || !visible || paused || motion.matches) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        syncMotion();
+      }).observe(band);
+    }
+    motion.addEventListener('change', syncMotion);
+    syncMotion();
+
+    band.addEventListener('pointerdown', function (e) {
+      if (drag || !e.isPrimary || e.button !== 0) return;
+      band.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, time: e.timeStamp };
+      velocity = 0;
+      band.classList.add('is-dragging');
+      syncMotion();
+    });
+    function move(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var dx = e.clientX - drag.x;
+      var dt = Math.max(1, e.timeStamp - drag.time);
+      var speed = Math.max(-1600, Math.min(1600, dx * 1000 / dt));
+      velocity += (speed - velocity) * (1 - Math.exp(-dt / 35));
+      drag.x = e.clientX; drag.time = e.timeStamp;
+      x += dx;
+      paintTrack();
+    }
+    band.addEventListener('pointermove', move);
+    function release(e) {
+      if (!drag || (e.type !== 'blur' && e.pointerId !== drag.id)) return;
+      // A quick flick can end between frames, before the last move is delivered.
+      if (e.type === 'pointerup' && e.clientX !== drag.x) move(e);
+      if (e.type !== 'pointerup' || e.timeStamp - drag.time > 80 || motion.matches) velocity = 0;
+      drag = null;
+      band.classList.remove('is-dragging');
+      syncMotion();
+    }
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (name) {
+      band.addEventListener(name, release);
+    });
+    window.addEventListener('blur', release);
+    band.addEventListener('keydown', function (e) {
+      if (drag || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        x += e.key === 'ArrowRight' ? -180 : 180;
+        paintTrack();
+      } else if (e.key === ' ' && !e.repeat) {
+        paused = !paused;
+        velocity = -70;
+        syncMotion();
+      } else return;
+      e.preventDefault();
+    });
   })();
 
   /* ---------- scroll progress + parallax ---------- */
@@ -141,8 +227,8 @@
       var t = target && target.closest ? target : null;
       if (cursor) cursor.classList.toggle('over', !!(t && t.closest('a,button,[role=tab],label,summary')));
       doc.classList.toggle('cursor-ace', !!(t && t.closest('#about')));
-      /* let the normal pointer show over video controls */
-      doc.classList.toggle('cursor-native', !!(t && t.closest('video')));
+      /* Let native controls and the ribbon's grab cursor show. */
+      doc.classList.toggle('cursor-native', !!(t && t.closest('video,.tool-band')));
     };
     var hideDrawn = function () { doc.classList.remove('custom-cursor'); };
     document.addEventListener('pointermove', function (e) {
